@@ -117,41 +117,7 @@ function buildZone(req, newImage) {
   return newZone;
 }
 
-async function verifyZoneValues(zone, oldName) {
-  if (zone.name == "") return "El nombre es obligatorio!";
-  if (zone.name[0] != zone.name[0].toUpperCase())
-    return "La primera letra del nombre tiene que estar en mayuscula!";
-
-  if (zone.name.length < 3 || zone.name.length > 100)
-    return "El nombre no coincide con la longitud pedida!";
-
-  //Verify if the name is unique in the database
-  let currentNames = await database.getZoneNames();
-
-  if (
-    currentNames &&
-    currentNames.includes(zone.name) &&
-    zone.name != oldName
-  ) {
-    return "El nombre tiene que ser unico!";
-  }
-
-  if (!zone.difficulty || zone.difficulty < 1 || zone.difficulty > 5)
-    return "La dificultad es obligatoria!";
-  if (!zone.image) return "La imagen es obligatoria!";
-  if (!zone.ranks.some(Boolean)) return "Las categorias son obligatorias!";
-  if (zone.enviroment == "") return "El entorno es obligatorio!";
-  if (zone.enviroment.length < 3 || zone.enviroment.length > 250)
-    return "El entorno no coincide con la longitud pedida!";
-  if (zone.temperature < 0 || zone.temperature > 2)
-    return "La temperatura es obligatoria";
-  if (zone.description == "") return "La descripcion es obligatoria";
-  if (zone.description.length < 3 || zone.description.length > 600)
-    return "La descripcion no coincide con la longitud pedida!";
-
-  return "";
-}
-
+//function to build the monsters from the form
 function buildMonster(req, newImage) {
   let name = req.body.name.toString();
   let difficulty = parseInt(req.body.difficulty);
@@ -189,6 +155,43 @@ function buildMonster(req, newImage) {
   return newMonster;
 }
 
+ //Verify if the Zone Values are correct
+async function verifyZoneValues(zone, oldName) {
+  if (zone.name == "") return "El nombre es obligatorio!";
+  if (zone.name[0] != zone.name[0].toUpperCase())
+    return "La primera letra del nombre tiene que estar en mayuscula!";
+
+  if (zone.name.length < 3 || zone.name.length > 100)
+    return "El nombre no coincide con la longitud pedida!";
+
+  //Verify if the name is unique in the database
+  let currentNames = await database.getZoneNames();
+
+  if (
+    currentNames &&
+    currentNames.includes(zone.name) &&
+    zone.name != oldName
+  ) {
+    return "El nombre tiene que ser unico!";
+  }
+
+  if (!zone.difficulty || zone.difficulty < 1 || zone.difficulty > 5)
+    return "La dificultad es obligatoria!";
+  if (!zone.image) return "La imagen es obligatoria!";
+  if (!zone.ranks.some(Boolean)) return "Las categorias son obligatorias!";
+  if (zone.enviroment == "") return "El entorno es obligatorio!";
+  if (zone.enviroment.length < 3 || zone.enviroment.length > 250)
+    return "El entorno no coincide con la longitud pedida!";
+  if (zone.temperature < 0 || zone.temperature > 2)
+    return "La temperatura es obligatoria";
+  if (zone.description == "") return "La descripcion es obligatoria";
+  if (zone.description.length < 3 || zone.description.length > 600)
+    return "La descripcion no coincide con la longitud pedida!";
+
+  return "";
+}
+
+//Verify if the Monster Values are correct
 async function verifyMonsterValues(monster, zoneId, oldName = null) {
   if (!monster.name) return "El nombre es obligatorio!";
   if (monster.name[0] != monster.name[0].toUpperCase())
@@ -227,7 +230,7 @@ async function verifyMonsterValues(monster, zoneId, oldName = null) {
   return "";
 }
 
-//function to render the zone form in edit mode or new mode depending if the zone parameter is or isn't null (it's a default parameter)
+//function to render the zone form in edit mode or new mode depending if the zone parameter is null (it's a default parameter)
 function renderZoneForm(res, zone = null) {
   const isEdit = zone !== null; // verify and ocnvert zone to chech if its null (==)
 
@@ -244,13 +247,7 @@ function renderZoneForm(res, zone = null) {
     imageRequired: !isEdit, // if we are editing the zone, we can reuse the image, so the image is nor required
 
     difficultyOptions: makeChoices(
-      [
-        [1, "⭐"],
-        [2, "⭐⭐"],
-        [3, "⭐⭐⭐"],
-        [4, "⭐⭐⭐⭐"],
-        [5, "⭐⭐⭐⭐⭐"],
-      ],
+      ranksMap,
       (v) => zone?.difficulty === v,
       "formIndexDifficultyButton",
     ), // calculate the isDiff1 to isDiff5 to be true or false so they can be used in the moustache view
@@ -277,6 +274,7 @@ function renderZoneForm(res, zone = null) {
   });
 }
 
+//function to render the monster form in edit mode or new mode depending if the zone parameter is null (it's a default parameter)
 function renderMonsterForm(res, zone, monster = null) {
   const isEdit = monster !== null;
 
@@ -295,13 +293,7 @@ function renderMonsterForm(res, zone, monster = null) {
     imageRequired: !isEdit,
 
     difficultyOptions: makeChoices(
-      [
-        [1, "⭐"],
-        [2, "⭐⭐"],
-        [3, "⭐⭐⭐"],
-        [4, "⭐⭐⭐⭐"],
-        [5, "⭐⭐⭐⭐⭐"],
-      ],
+      ranksMap,
       (value) => monster?.difficulty === value,
       "monsterDifficulty",
     ),
@@ -317,77 +309,33 @@ function renderMonsterForm(res, zone, monster = null) {
     ),
 
     speciesOptions: makeOptions(
-      [
-        ["Bird Wyvern", "Bird-Wyvern"],
-        ["Brute Wyvern", "Brute-Wyvern"],
-        ["Fanged Wyvern", "Fanged-Wyvern"],
-        ["Fanged", "Fanged"],
-        ["Wyvern", "Wyvern"],
-        ["Flying Wyvern", "Flying-Wyvern"],
-        ["Piscine Wyvern", "Piscine-Wyvern"],
-        ["Elder Dragon", "Elder Dragon"],
-      ],
+      speciesMap,
       monster?.species,
     ),
 
     elementOptions: makeOptions(
-      [
-        ["Fire", "Fire"],
-        ["Water", "Water"],
-        ["Thunder", "Thunder"],
-        ["Ice", "Ice"],
-        ["Dragon", "Dragon"],
-        ["None", "None"],
-      ],
+      elementsMap,
       monster?.elements?.[0],
     ),
 
     effectOptions: makeOptions(
-      [
-        ["Poison", "Poison"],
-        ["Stun", "Stun"],
-        ["Paralysis", "Paralysis"],
-        ["Sleep", "Sleep"],
-        ["Blastblight", "Blastblight"],
-        ["Bleeding", "Bleeding"],
-        ["Waterblight", "Waterblight"],
-        ["Fireblight", "Fireblight"],
-        ["Thunderblight", "Thunderblight"],
-        ["Iceblight", "Iceblight"],
-        ["None", "None"],
-      ],
+      effectsMap,
       monster?.effects?.[0],
     ),
 
     weaknessOptions: makeOptions(
-      [
-        ["Fire", "Fire"],
-        ["Water", "Water"],
-        ["Thunder", "Thunder"],
-        ["Ice", "Ice"],
-        ["Dragon", "Dragon"],
-        ["None", "None"],
-      ],
+      weaknessesMap,
       monster?.weaknesses?.[0],
     ),
 
     resistanceOptions: makeOptions(
-      [
-        ["Fire", "Fire"],
-        ["Water", "Water"],
-        ["Thunder", "Thunder"],
-        ["Ice", "Ice"],
-        ["Dragon", "Dragon"],
-        ["None", "None"],
-      ],
+      resistancesMap,
       monster?.resistances?.[0],
     ),
   });
 }
 
-// HACER QUE AL DARLE A UN FILTRO, SEPAS EN QUE FILTRO ESTAS
-
-// / (root)
+// Verify filter applied
 router.get("/", async (req, res) => {
   //number of Zones shown per page
   const pageSize = 6;
@@ -514,21 +462,20 @@ router.get("/details", async (req, res) => {
         () => false,
         "formIndexDifficultyButton",
       ),
-      rankOptions: makeChoices(ranksMap, () => false, "formIndexRank"), // same, need boolean values
+      rankOptions: makeChoices(
+        ranksMap, () => false,
+         "formIndexRank"), // same, need boolean values
 
       temperatureOptions: makeChoices(
         temperatureMap,
         () => false,
         "formIndexTemperature",
       ),
+
       speciesOptions: makeOptions(speciesMap, null),
-
       elementOptions: makeOptions(elementsMap, null),
-
       effectOptions: makeOptions(effectsMap, null),
-
       weaknessOptions: makeOptions(weaknessesMap, null),
-
       resistanceOptions: makeOptions(resistancesMap, null),
     });
   }
