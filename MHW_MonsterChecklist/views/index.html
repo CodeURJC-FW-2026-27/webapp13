@@ -160,11 +160,27 @@
               /></a>
               <div class="card-body">
                 <h2 class="card-title h4">{{name}}</h2>
+                <table class="table">
+                  <tr>
+                    <td>Dificultad</td>
+                    <td>{{getDifficulty}}</td>
+                  </tr>
+                  <tr>
+                    <td>Categoria</td>
+                    <td>{{getRanks}}</td>
+                  </tr>
+                  
+                  <tr>
+                    <td>Temperatura</td>
+                    <td>{{getTemperature}}</td>
+                  </tr>
+                </table>
                 <p class="card-text">{{description}}</p>
                 <a class="btn btn-primary" href="./details?id={{_id}}"
                   >Detalles →</a
                 >
               </div>
+              
             </div>
           </div>
 

@@ -8,6 +8,50 @@ export default router;
 
 const upload = multer({ dest: "uploads/" });
 
+function getDifficulty() {
+  return "⭐".repeat(this.difficulty);
+};
+
+function getRanks() {
+  let s = "";
+  if (this.ranks[0]) {
+    s += "LR ";
+  }
+  if (this.ranks[1]) {
+    s += "HR ";
+  }
+  if (this.ranks[2]) {
+    s += "MR";
+  }
+  if (s == "") {
+    s = "None";
+  }
+
+  return s;
+};
+
+function getTemperature() {
+  let s = "";
+  switch (this.temperature) {
+    case 0:
+      s = "Frostbite";
+      break;
+    case 1:
+      s = "Temperate climate";
+      break;
+    case 2:
+      s = "Scorching";
+      break;
+    default:
+      s = "None";
+      break;
+  }
+
+  return s;
+};
+
+
+
 const ranksMap = [
   [1, "⭐"],
   [2, "⭐⭐"],
@@ -155,7 +199,7 @@ function buildMonster(req, newImage) {
   return newMonster;
 }
 
- //Verify if the Zone Values are correct
+//Verify if the Zone Values are correct
 async function verifyZoneValues(zone, oldName) {
   if (zone.name == "") return "El nombre es obligatorio!";
   if (zone.name[0] != zone.name[0].toUpperCase())
@@ -366,6 +410,8 @@ router.get("/", async (req, res) => {
     nextPage: currentPage + 1,
     hasPrevious: currentPage > 1,
     hasNext: currentPage < totalPages,
+
+    getDifficulty,getRanks,getTemperature
   });
 });
 
@@ -402,47 +448,9 @@ router.get("/details", async (req, res) => {
       headerTitle: zone.name,
       zone: zone,
       monsters: zone.monsters,
+      getRanks,getDifficulty,getTemperature
 
-      // can't use arrow functions
-      getDifficulty: function () {
-        return "⭐".repeat(this.difficulty);
-      },
-      getRanks: function () {
-        let s = "";
-        if (this.ranks[0]) {
-          s += "LR ";
-        }
-        if (this.ranks[1]) {
-          s += "HR ";
-        }
-        if (this.ranks[2]) {
-          s += "MR";
-        }
-        if (s == "") {
-          s = "None";
-        }
-
-        return s;
-      },
-      getTemperature: function () {
-        let s = "";
-        switch (this.temperature) {
-          case 0:
-            s = "Frostbite";
-            break;
-          case 1:
-            s = "Temperate climate";
-            break;
-          case 2:
-            s = "Scorching";
-            break;
-          default:
-            s = "None";
-            break;
-        }
-
-        return s;
-      },
+      ,
       getMinSize: function () {
         if (this.minSize) return this.minSize.toString();
         else return "N/A";
@@ -464,7 +472,7 @@ router.get("/details", async (req, res) => {
       ),
       rankOptions: makeChoices(
         ranksMap, () => false,
-         "formIndexRank"), // same, need boolean values
+        "formIndexRank"), // same, need boolean values
 
       temperatureOptions: makeChoices(
         temperatureMap,
@@ -816,6 +824,7 @@ router.get("/search", async (req, res) => {
     nextPage: currentPage + 1,
     hasPrevious: currentPage > 1,
     hasNext: currentPage < totalPages,
+    getRanks,getDifficulty,getTemperature
   });
 });
 
@@ -826,9 +835,9 @@ router.get("/showDifficulty", async (req, res) => {
   let zones = await database.getZonesWithFilter(filter);
 
   res.render("index.html", {
-    headerTitle: "Bestiario Monster Hunter",
+    headerTitle: "Dificultad:",
     zones,
-    // add pagination
+    getRanks,getDifficulty,getTemperature
   });
 });
 
@@ -849,9 +858,10 @@ router.get("/showRank", async (req, res) => {
   let zones = await database.getZonesWithFilter(filter);
 
   res.render("index.html", {
-    headerTitle: "Bestiario Monster Hunter",
+    headerTitle: "Categoria:",
     zones,
-    // add pagination
+    getRanks,getDifficulty,getTemperature
+
   });
 });
 
@@ -860,10 +870,12 @@ router.get("/showTemperature", async (req, res) => {
 
   let filter = { temperature: temperature };
   let zones = await database.getZonesWithFilter(filter);
+  
 
   res.render("index.html", {
-    headerTitle: "Bestiario Monster Hunter",
+    headerTitle: "Temperatura:",
     zones,
-    // add pagination
+    getRanks,getDifficulty,getTemperature,
+    filter:filter
   });
 });
