@@ -123,7 +123,7 @@ export async function getMonsterNames(zoneId) {
   const projectFields = { _id: 0, "monsters.name": 1 };
   const names = await zones.findOne(query, { projection: projectFields });
 
-  return names?.monsters ? names.monsters.map((monster) => monster.name) : [];
+  return names?.monsters ? names.monsters.map((monster) => monster.name) : []; // return the array of monster names if found, otherwise return an empty array
 }
 
 // Pagination and search operations

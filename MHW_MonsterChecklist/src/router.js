@@ -71,26 +71,27 @@ const temperatureMap = [
 ];
 
 const speciesMap = [
+  ["Fanged", "Fanged"],
+  ["Wyvern", "Wyvern"],
   ["Bird Wyvern", "Bird-Wyvern"],
   ["Brute Wyvern", "Brute-Wyvern"],
   ["Fanged Wyvern", "Fanged-Wyvern"],
-  ["Fanged", "Fanged"],
-  ["Wyvern", "Wyvern"],
   ["Flying Wyvern", "Flying-Wyvern"],
   ["Piscine Wyvern", "Piscine-Wyvern"],
   ["Elder Dragon", "Elder Dragon"],
 ];
 
 const elementsMap = [
+  ["None", "None"],
   ["Fire", "Fire"],
   ["Water", "Water"],
   ["Thunder", "Thunder"],
   ["Ice", "Ice"],
   ["Dragon", "Dragon"],
-  ["None", "None"],
 ];
 
 const effectsMap = [
+  ["None", "None"],
   ["Poison", "Poison"],
   ["Stun", "Stun"],
   ["Paralysis", "Paralysis"],
@@ -101,25 +102,24 @@ const effectsMap = [
   ["Fireblight", "Fireblight"],
   ["Thunderblight", "Thunderblight"],
   ["Iceblight", "Iceblight"],
-  ["None", "None"],
 ];
 
 const weaknessesMap = [
+  ["None", "None"],
   ["Fire", "Fire"],
   ["Water", "Water"],
   ["Thunder", "Thunder"],
   ["Ice", "Ice"],
   ["Dragon", "Dragon"],
-  ["None", "None"],
 ];
 
 const resistancesMap = [
+  ["None", "None"],
   ["Fire", "Fire"],
   ["Water", "Water"],
   ["Thunder", "Thunder"],
   ["Ice", "Ice"],
   ["Dragon", "Dragon"],
-  ["None", "None"],
 ];
 
 function makeRadioSelector(choices, isChecked, idPrefix) {
