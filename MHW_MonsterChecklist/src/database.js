@@ -90,11 +90,19 @@ export async function updateMonster(zoneId, monsterId, newMonster) {
 export async function getZonesPage(page, pageSize) {
   return await zones
     .find()
-    .skip((page - 1) * pageSize)
+    .skip(page)
     .limit(pageSize)
     .toArray();
 } // get the zones per page
 
+export async function getZonesByScroll(index, limit) {
+  return await zones
+    .find()
+    .sort({_id:1})
+    .skip(index)
+    .limit(limit)
+    .toArray();
+}
 export async function getZonesCount() {
   return await zones.countDocuments();
 } // get how many zones they are

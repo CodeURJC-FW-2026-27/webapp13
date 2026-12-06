@@ -1,0 +1,134 @@
+const LIMIT_ZONES_SHOWN = 3;
+let index=6;
+let loading = false;
+let finished = false;
+
+function getDifficulty(zone) {
+  return "⭐".repeat(zone.difficulty);
+};
+
+function getRanks(zone) {
+  let s = "";
+  if (zone.ranks[0]) {
+    s += "LR ";
+  }
+  if (zone.ranks[1]) {
+    s += "HR ";
+  }
+  if (zone.ranks[2]) {
+    s += "MR";
+  }
+  if (s == "") {
+    s = "None";
+  }
+
+  return s;
+};
+
+function getTemperature(zone) {
+  let s = "";
+  switch (zone.temperature) {
+    case 0:
+      s = "Frostbite";
+      break;
+    case 1:
+      s = "Temperate climate";
+      break;
+    case 2:
+      s = "Scorching";
+      break;
+    default:
+      s = "None";
+      break;
+  }
+
+  return s;
+};
+
+document.addEventListener("DOMContentLoaded", () =>{
+        window.addEventListener("scroll",() => {
+
+          let infiniteScrollFlag=document.getElementById("zonesDiv").getAttribute("data-infinite-scroll");
+          //if the infiniteScrollFlag is true then loadMoreZones function will trigger
+          // if not we are at a filter or search page so no function is triggered
+          if (infiniteScrollFlag !== "true") return;
+
+        //checks everytime the position of the Vertical Scroll bar
+        const isBottom = 
+            window.innerHeight + window.scrollY >=
+            document.documentElement.scrollHeight;
+            
+        //if the scrollbar reaches the bottom it triggers the function
+        if (isBottom){
+            loadMoreZones();
+        }
+    })
+});
+
+async function loadMoreZones(){
+  if (loading || finished) return;
+
+  loading = true;
+
+  try{
+
+    const response = await fetch(`/loadMoreZones?index=${index}&limit=${LIMIT_ZONES_SHOWN}`);
+  
+    if (!response.ok){
+        throw new Error(`Errir al cargar zonas: ${response.status}`);
+    }
+    const newZones = await response.json();
+    if (newZones === 0){
+      finished = true;
+      return;
+    }
+    const zonesDiv = document.getElementById("zonesDiv");
+    
+    index+=newZones.length;
+    for (let i=0;i<newZones.length;i++){
+        zonesDiv.innerHTML += 
+        `<div class="col IndexCol">
+        <div class="card">
+                  <a href="./details?id=${newZones[i]._id}"
+                    ><img
+                      class="card-img-top"
+                      src="/image?filename=${newZones[i].image}"
+                      alt="..."
+                  /></a>
+                  <div class="card-body">
+            <h2 class="card-title h4">${newZones[i].name}</h2>
+            <table class="table">
+                <tr>
+                <td>Dificultad</td>
+                <td>${getDifficulty(newZones[i])}</td>
+                </tr>
+                <tr>
+                <td>Categoria</td>
+                <td>${getRanks(newZones[i])}</td>
+                </tr>
+                
+                <tr>
+                <td>Temperatura</td>
+                <td>${getTemperature(newZones[i])}</td>
+                </tr>
+            </table>
+            <p class="card-text">${newZones[i].description}</p>
+            <a class="btn btn-primary" href="./details?id=${newZones[i]._id}"
+                >Detalles →
+            </a>
+            </div>       
+        </div>
+    </div>
+    </div>`
+        
+    }
+
+  }catch (error){
+    console.error("NO se pudieron cargar más zonas")
+  }finally{
+    loading = false;
+  }
+
+}
+
+

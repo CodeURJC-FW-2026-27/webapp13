@@ -13,6 +13,7 @@
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="/css/styles.css" rel="stylesheet" />
     <link href="/css/index.css" rel="stylesheet" />
+    <script src="/js/app.js"></script>
   </head>
 
   <body>
@@ -146,9 +147,13 @@
         </div>
 
         <!-- Nested row for Zones-->
-        <div class="row row-cols-lg-3 row-cols-md-2 row-cols-1">
+        <!-- when data-infinite-scroll is a flag to allow infinite scroll -->
+        <div
+          class="row row-cols-lg-3 row-cols-md-2 row-cols-1"
+          id="zonesDiv"
+          data-infinite-scroll="{{infiniteScroll}}"
+        >
           <!-- Zones-->
-
           {{#zones}}
           <div class="col IndexCol">
             <div class="card">
@@ -169,7 +174,7 @@
                     <td>Categoria</td>
                     <td>{{getRanks}}</td>
                   </tr>
-                  
+
                   <tr>
                     <td>Temperatura</td>
                     <td>{{getTemperature}}</td>
@@ -177,10 +182,9 @@
                 </table>
                 <p class="card-text">{{description}}</p>
                 <a class="btn btn-primary" href="./details?id={{_id}}"
-                  >Detalles →</a
-                >
+                  >Detalles →
+                </a>
               </div>
-              
             </div>
           </div>
 
@@ -188,31 +192,8 @@
           <p>No areas found.</p>
           {{/zones}}
         </div>
-
-        {{#hasPages}}
-        <nav aria-label="Paginación">
-          <ul class="pagination justify-content-center">
-            {{#hasPrevious}}
-            <li class="page-item">
-              <a class="page-link" href="{{pageUrl}}{{previousPage}}"
-                >Anterior</a
-              >
-            </li>
-            {{/hasPrevious}} {{#pages}}
-            <li class="page-item {{#isCurrent}}active{{/isCurrent}}">
-              <a class="page-link" href="{{pageUrl}}{{number}}">{{number}}</a>
-            </li>
-            {{/pages}} {{#hasNext}}
-            <li class="page-item">
-              <a class="page-link" href="{{pageUrl}}{{nextPage}}">Siguiente</a>
-            </li>
-            {{/hasNext}}
-          </ul>
-        </nav>
-        {{/hasPages}}
       </div>
       <!-- End container-->
-
       <!-- Footer-->
       {{>footer}}
     </div>

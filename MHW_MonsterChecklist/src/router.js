@@ -379,40 +379,30 @@ function renderMonsterForm(res, zone, monster = null) {
   });
 }
 
-// Verify filter applied
-router.get("/", async (req, res) => {
-  //number of Zones shown per page
-  const pageSize = 6;
-  //get the total number of Zones
-  const totalZones = await database.getZonesCount();
-  //numbre of pages in total
-  const totalPages = Math.ceil(totalZones / pageSize);
+  // Verify filter applied
+  router.get("/", async (req, res) => {
+    //number of Zones shown per page
+    const lastZone = 6;
+    const initialZone = 0;
 
-  let currentPage = Number.parseInt(req.query.page, 10) || 1;
+    // Keep the page number within the valid range.
+    let zones = await database.getZonesPage(initialZone, lastZone);
 
-  // Keep the page number within the valid range.
-  currentPage = Math.max(1, Math.min(currentPage, totalPages || 1));
-
-  let zones = await database.getZonesPage(currentPage, pageSize);
-
-  // Render the index.html template with the zones and pagination information
-  res.render("index.html", {
-    headerTitle: "Bestiario Monster Hunter",
-    zones,
-    pageUrl: "/?page=",
-    pages: Array.from({ length: totalPages }, (_, i) => ({
-      number: i + 1,
-      isCurrent: i + 1 === currentPage,
-    })),
-    currentPage,
-    hasPages: totalPages > 1,
-    previousPage: currentPage - 1,
-    nextPage: currentPage + 1,
-    hasPrevious: currentPage > 1,
-    hasNext: currentPage < totalPages,
-
-    getDifficulty,getRanks,getTemperature
+    // Render the index.html template with the zones and pagination information
+    res.render("index.html", {
+      headerTitle: "Bestiario Monster Hunter",
+      zones,
+      //Activates the infinite scroll ONLY in the index page.
+      infiniteScroll: true,
+      getDifficulty,getRanks,getTemperature
+    });
   });
+router.get("/loadMoreZones", async (req,res) =>{
+  const index = parseInt(req.query.index);
+  const limit = parseInt(req.query.limit);
+  //Returns a JSON list
+  const zones = await database.getZonesByScroll(index,limit);
+  res.json(zones);
 });
 
 // /image
