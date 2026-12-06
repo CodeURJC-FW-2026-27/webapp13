@@ -10,7 +10,7 @@ const upload = multer({ dest: "uploads/" });
 
 function getDifficulty() {
   return "⭐".repeat(this.difficulty);
-};
+}
 
 function getRanks() {
   let s = "";
@@ -23,12 +23,12 @@ function getRanks() {
   if (this.ranks[2]) {
     s += "MR";
   }
-  if (s == "") {
+  if (s === "") {
     s = "None";
   }
 
   return s;
-};
+}
 
 function getTemperature() {
   let s = "";
@@ -48,16 +48,20 @@ function getTemperature() {
   }
 
   return s;
-};
+}
 
-
-
-const ranksMap = [
+const difficultyMap = [
   [1, "⭐"],
   [2, "⭐⭐"],
   [3, "⭐⭐⭐"],
   [4, "⭐⭐⭐⭐"],
   [5, "⭐⭐⭐⭐⭐"],
+];
+
+const rankMap = [
+  [0, "Low Rank"],
+  [1, "High Rank"],
+  [2, "Master Rank"],
 ];
 
 const temperatureMap = [
@@ -67,26 +71,27 @@ const temperatureMap = [
 ];
 
 const speciesMap = [
+  ["Fanged", "Fanged"],
+  ["Wyvern", "Wyvern"],
   ["Bird Wyvern", "Bird-Wyvern"],
   ["Brute Wyvern", "Brute-Wyvern"],
   ["Fanged Wyvern", "Fanged-Wyvern"],
-  ["Fanged", "Fanged"],
-  ["Wyvern", "Wyvern"],
   ["Flying Wyvern", "Flying-Wyvern"],
   ["Piscine Wyvern", "Piscine-Wyvern"],
   ["Elder Dragon", "Elder Dragon"],
 ];
 
 const elementsMap = [
+  ["None", "None"],
   ["Fire", "Fire"],
   ["Water", "Water"],
   ["Thunder", "Thunder"],
   ["Ice", "Ice"],
   ["Dragon", "Dragon"],
-  ["None", "None"],
 ];
 
 const effectsMap = [
+  ["None", "None"],
   ["Poison", "Poison"],
   ["Stun", "Stun"],
   ["Paralysis", "Paralysis"],
@@ -97,28 +102,27 @@ const effectsMap = [
   ["Fireblight", "Fireblight"],
   ["Thunderblight", "Thunderblight"],
   ["Iceblight", "Iceblight"],
-  ["None", "None"],
 ];
 
 const weaknessesMap = [
+  ["None", "None"],
   ["Fire", "Fire"],
   ["Water", "Water"],
   ["Thunder", "Thunder"],
   ["Ice", "Ice"],
   ["Dragon", "Dragon"],
-  ["None", "None"],
 ];
 
 const resistancesMap = [
+  ["None", "None"],
   ["Fire", "Fire"],
   ["Water", "Water"],
   ["Thunder", "Thunder"],
   ["Ice", "Ice"],
   ["Dragon", "Dragon"],
-  ["None", "None"],
 ];
 
-function makeChoices(choices, isChecked, idPrefix) {
+function makeRadioSelector(choices, isChecked, idPrefix) {
   return choices.map(([value, label]) => ({
     value,
     label,
@@ -127,7 +131,7 @@ function makeChoices(choices, isChecked, idPrefix) {
   }));
 }
 
-function makeOptions(choices, currentValue) {
+function makeMultiOptions(choices, currentValue) {
   return choices.map(([value, label]) => ({
     value,
     label,
@@ -137,18 +141,18 @@ function makeOptions(choices, currentValue) {
 
 //function to build a new Zone object from the form data (can use to update or create a new Zone)
 function buildZone(req, newImage) {
-  let name = req.body.formIndexName.toString();
-  let difficulty = parseInt(req.body.formIndexDifficulty);
+  const name = req.body.formIndexName.toString();
+  const difficulty = parseInt(req.body.formIndexDifficulty);
 
-  let selectedRanks = req.body.formIndexRanks;
-  let ranks = [0, 1, 2].map((rank) => selectedRanks?.includes(String(rank)));
-  // function to map the ranks (ranks is an array that has the values 0,1,or 2, but they can not be, f.e. [1,3], [3])
+  const selectedRanks = req.body.formIndexRanks;
+  const ranks = [0, 1, 2].map((rank) => selectedRanks?.includes(String(rank)));
+  // function to map the ranks (ranks is an array that has the values 0, 1, or 2, but they can not be, f.e. [1,3], [3])
 
-  let enviroment = req.body.formIndexEnviroment.toString();
-  let temperature = parseInt(req.body.formIndexTemperature);
-  let description = req.body.formIndexDescription.toString();
+  const enviroment = req.body.formIndexEnviroment.toString();
+  const temperature = parseInt(req.body.formIndexTemperature);
+  const description = req.body.formIndexDescription.toString();
 
-  let newZone = {
+  return {
     name: name,
     difficulty: difficulty,
     ranks: ranks,
@@ -157,30 +161,27 @@ function buildZone(req, newImage) {
     temperature: temperature,
     description: description,
   };
-
-  return newZone;
 }
 
 //function to build the monsters from the form
 function buildMonster(req, newImage) {
-  let name = req.body.name.toString();
-  let difficulty = parseInt(req.body.difficulty);
+  const name = req.body.name.toString();
+  const difficulty = parseInt(req.body.difficulty);
 
-  let selectedRanks = req.body.ranks;
-  let ranks = [0, 1, 2].map((rank) => selectedRanks?.includes(String(rank)));
+  const selectedRanks = req.body.ranks;
+  const ranks = [0, 1, 2].map((rank) => selectedRanks?.includes(String(rank)));
   // function to map the ranks (ranks is an array that has the values 0,1,or 2, but they can not be, f.e. [1,3], [3])
 
-  let species = req.body.species;
-  let elements = [req.body.element];
-  let effects = [req.body.effects];
-  let weaknesses = [req.body.weakness];
-  let resistances = [req.body.resistances];
-  let habitat = req.body.habitat;
-  let minSize = parseFloat(req.body.minSize);
-  let maxSize = parseFloat(req.body.maxSize);
-  let information = req.body.information.toString();
+  const species = req.body.species;
+  const elements = [req.body.element];
+  const effects = [req.body.effects];
+  const weaknesses = [req.body.weakness];
+  const resistances = [req.body.resistances];
+  const minSize = parseFloat(req.body.minSize);
+  const maxSize = parseFloat(req.body.maxSize);
+  const information = req.body.information.toString();
 
-  let newMonster = {
+  return {
     name: name,
     difficulty: difficulty,
     ranks: ranks,
@@ -190,31 +191,28 @@ function buildMonster(req, newImage) {
     effects: effects,
     weaknesses: weaknesses,
     resistances: resistances,
-    habitat: habitat,
     minSize: minSize,
     maxSize: maxSize,
     information: information,
   };
-
-  return newMonster;
 }
 
-//Verify if the Zone Values are correct
+//Verify if the Zone Values are correct, returns an error message to display or an empty string if everything is correct
 async function verifyZoneValues(zone, oldName) {
-  if (zone.name == "") return "El nombre es obligatorio!";
-  if (zone.name[0] != zone.name[0].toUpperCase())
+  if (zone.name === "") return "El nombre es obligatorio!";
+  if (zone.name[0] !== zone.name[0].toUpperCase())
     return "La primera letra del nombre tiene que estar en mayuscula!";
 
   if (zone.name.length < 3 || zone.name.length > 100)
     return "El nombre no coincide con la longitud pedida!";
 
   //Verify if the name is unique in the database
-  let currentNames = await database.getZoneNames();
+  const currentNames = await database.getZoneNames();
 
   if (
     currentNames &&
     currentNames.includes(zone.name) &&
-    zone.name != oldName
+    zone.name !== oldName
   ) {
     return "El nombre tiene que ser unico!";
   }
@@ -223,22 +221,22 @@ async function verifyZoneValues(zone, oldName) {
     return "La dificultad es obligatoria!";
   if (!zone.image) return "La imagen es obligatoria!";
   if (!zone.ranks.some(Boolean)) return "Las categorias son obligatorias!";
-  if (zone.enviroment == "") return "El entorno es obligatorio!";
+  if (zone.enviroment === "") return "El entorno es obligatorio!";
   if (zone.enviroment.length < 3 || zone.enviroment.length > 250)
     return "El entorno no coincide con la longitud pedida!";
   if (zone.temperature < 0 || zone.temperature > 2)
     return "La temperatura es obligatoria";
-  if (zone.description == "") return "La descripcion es obligatoria";
+  if (zone.description === "") return "La descripcion es obligatoria";
   if (zone.description.length < 3 || zone.description.length > 600)
     return "La descripcion no coincide con la longitud pedida!";
 
   return "";
 }
 
-//Verify if the Monster Values are correct
+//Verify if the Monster Values are correct, returns an error message to display or an empty string if everything is correct
 async function verifyMonsterValues(monster, zoneId, oldName = null) {
   if (!monster.name) return "El nombre es obligatorio!";
-  if (monster.name[0] != monster.name[0].toUpperCase())
+  if (monster.name[0] !== monster.name[0].toUpperCase())
     return "La primera letra del nombre tiene que estar en mayuscula!";
 
   if (monster.name.length < 3 || monster.name.length > 100)
@@ -276,7 +274,7 @@ async function verifyMonsterValues(monster, zoneId, oldName = null) {
 
 //function to render the zone form in edit mode or new mode depending if the zone parameter is null (it's a default parameter)
 function renderZoneForm(res, zone = null) {
-  const isEdit = zone !== null; // verify and ocnvert zone to chech if its null (==)
+  const isEdit = zone !== null; // verify and connvert zone to chech if its null (==)
 
   res.render("zoneForm.html", {
     headerTitle: isEdit
@@ -284,35 +282,27 @@ function renderZoneForm(res, zone = null) {
       : "Formulario para añadir Zonas de caza",
 
     isEdit, // if it's a new zone or it's to edit a zone
-    zone, // when it's a new zone, this is null: {{zone.name}} doenst return anything
+    zone, // when it's a new zone, this is null: {{zone.name}} doesn't return anything
     formAction: isEdit ? `/updateZone?id=${zone._id}` : "/newZone", // true/false
     submitLabel: isEdit ? "Actualizar" : "Guardar",
     cancelLink: isEdit ? `/details?id=${zone._id}` : "/",
-    imageRequired: !isEdit, // if we are editing the zone, we can reuse the image, so the image is nor required
+    imageRequired: !isEdit, // if we are editing the zone, we can reuse the image, so the image is not required
 
-    difficultyOptions: makeChoices(
-      ranksMap,
-      (v) => zone?.difficulty === v,
+    difficultyOptions: makeRadioSelector(
+      difficultyMap,
+      (parameter) => zone?.difficulty === parameter, // arrow function that we atribute to a variable in the makeRadioSelector function
       "formIndexDifficultyButton",
     ), // calculate the isDiff1 to isDiff5 to be true or false so they can be used in the moustache view
 
-    rankOptions: makeChoices(
-      [
-        [0, "Low Rank"],
-        [1, "High Rank"],
-        [2, "Master Rank"],
-      ],
-      (v) => zone?.ranks?.[v] === true,
+    rankOptions: makeRadioSelector(
+      rankMap,
+      (parameter) => zone?.ranks?.[parameter] === true,
       "formIndexRank",
     ), // same, need boolean values
 
-    temperatureOptions: makeChoices(
-      [
-        [0, "Frostbite"],
-        [1, "Temperate climate"],
-        [2, "Scorching"],
-      ],
-      (v) => zone?.temperature === v,
+    temperatureOptions: makeRadioSelector(
+      temperatureMap,
+      (parameter) => zone?.temperature === parameter,
       "formIndexTemperature",
     ), // same
   });
@@ -336,43 +326,27 @@ function renderMonsterForm(res, zone, monster = null) {
     cancelLink: `/details?id=${zone._id}`,
     imageRequired: !isEdit,
 
-    difficultyOptions: makeChoices(
-      ranksMap,
-      (value) => monster?.difficulty === value,
+    difficultyOptions: makeRadioSelector(
+      difficultyMap,
+      (parameter) => monster?.difficulty === parameter,
       "monsterDifficulty",
     ),
 
-    rankOptions: makeChoices(
-      [
-        [0, "Low Rank"],
-        [1, "High Rank"],
-        [2, "Master Rank"],
-      ],
-      (value) => monster?.ranks?.[value] === true,
+    rankOptions: makeRadioSelector(
+      rankMap,
+      (parameter) => monster?.ranks?.[parameter] === true,
       "monsterRank",
     ),
 
-    speciesOptions: makeOptions(
-      speciesMap,
-      monster?.species,
-    ),
+    speciesOptions: makeMultiOptions(speciesMap, monster?.species),
 
-    elementOptions: makeOptions(
-      elementsMap,
-      monster?.elements?.[0],
-    ),
+    elementOptions: makeMultiOptions(elementsMap, monster?.elements?.[0]),
 
-    effectOptions: makeOptions(
-      effectsMap,
-      monster?.effects?.[0],
-    ),
+    effectOptions: makeMultiOptions(effectsMap, monster?.effects?.[0]),
 
-    weaknessOptions: makeOptions(
-      weaknessesMap,
-      monster?.weaknesses?.[0],
-    ),
+    weaknessOptions: makeMultiOptions(weaknessesMap, monster?.weaknesses?.[0]),
 
-    resistanceOptions: makeOptions(
+    resistanceOptions: makeMultiOptions(
       resistancesMap,
       monster?.resistances?.[0],
     ),
@@ -418,9 +392,9 @@ router.get("/image", (req, res) => {
 
 // /details
 router.get("/details", async (req, res) => {
-  let id = req.query.id;
+  const id = req.query.id;
 
-  let zone = await database.getZone(id);
+  const zone = await database.getZone(id);
 
   if (zone === null) {
     // if the zone doesn't exist
@@ -438,9 +412,10 @@ router.get("/details", async (req, res) => {
       headerTitle: zone.name,
       zone: zone,
       monsters: zone.monsters,
-      getRanks,getDifficulty,getTemperature
+      getRanks,
+      getDifficulty,
+      getTemperature,
 
-      ,
       getMinSize: function () {
         if (this.minSize) return this.minSize.toString();
         else return "N/A";
@@ -455,26 +430,28 @@ router.get("/details", async (req, res) => {
       cancelLink: `./`,
       imageRequired: true,
 
-      difficultyOptions: makeChoices(
-        ranksMap,
+      difficultyOptions: makeRadioSelector(
+        difficultyMap,
         () => false,
         "formIndexDifficultyButton",
+      ), // we pass an arrow function that always returns false because we don't want any option to be selected by default
+      rankOptions: makeRadioSelector(
+        difficultyMap,
+        () => false,
+        "formIndexRank",
       ),
-      rankOptions: makeChoices(
-        ranksMap, () => false,
-        "formIndexRank"), // same, need boolean values
 
-      temperatureOptions: makeChoices(
+      temperatureOptions: makeRadioSelector(
         temperatureMap,
         () => false,
         "formIndexTemperature",
       ),
 
-      speciesOptions: makeOptions(speciesMap, null),
-      elementOptions: makeOptions(elementsMap, null),
-      effectOptions: makeOptions(effectsMap, null),
-      weaknessOptions: makeOptions(weaknessesMap, null),
-      resistanceOptions: makeOptions(resistancesMap, null),
+      speciesOptions: makeMultiOptions(speciesMap, null), // null so there is no option selected
+      elementOptions: makeMultiOptions(elementsMap, null),
+      effectOptions: makeMultiOptions(effectsMap, null),
+      weaknessOptions: makeMultiOptions(weaknessesMap, null),
+      resistanceOptions: makeMultiOptions(resistancesMap, null),
     });
   }
 });
@@ -502,9 +479,9 @@ router.get("/updateZoneForm", async (req, res) => {
 
 // /newZone - saves new zone to database
 router.post("/newZone", upload.single("formIndexImage"), async (req, res) => {
-  let newZone = buildZone(req, req?.file?.filename);
+  const newZone = buildZone(req, req?.file?.filename); // the file could not exist, so we first check for that
 
-  let errorMessage = await verifyZoneValues(newZone);
+  const errorMessage = await verifyZoneValues(newZone);
 
   if (errorMessage === "") {
     await database.addZone(newZone);
@@ -527,9 +504,9 @@ router.post("/newZone", upload.single("formIndexImage"), async (req, res) => {
 
 // /deleteZone
 router.get("/deleteZone", async (req, res) => {
-  let zoneId = req.query.id;
+  const zoneId = req.query.id;
 
-  let zone = await database.getZone(zoneId);
+  const zone = await database.getZone(zoneId);
 
   if (zone === null) {
     res.render("generalReturn.html", {
@@ -552,13 +529,10 @@ router.get("/deleteZone", async (req, res) => {
 // /deleteMonster
 router.get("/deleteMonster", async (req, res) => {
   //get the id of the Monster
-  let zoneId = req.query.zoneId;
-  let monsterId = req.query.monsterId;
+  const zoneId = req.query.zoneId;
+  const monsterId = req.query.monsterId;
 
-  //get the Monsters array
-  let arrayMonsters = await database.getZone(zoneId);
-
-  if (arrayMonsters === null) {
+  if ((await database.zoneExists(zoneId)) === false) {
     res.render("generalReturn.html", {
       headerTitle: "Error",
       message: "La zona no existe!",
@@ -566,15 +540,15 @@ router.get("/deleteMonster", async (req, res) => {
       destination: "Home",
     });
   } else {
-    arrayMonsters = arrayMonsters.monsters;
+    //get the Monsters array
+    let arrayMonsters = await database.getZoneMonsters(zoneId);
 
-    //look for monster with same id and delete them from the array with splice()
-    let i = 0;
-    while (arrayMonsters[i] && arrayMonsters[i]._id != monsterId) {
-      i++;
-    }
+    //get the position of the Monster in the array (if the Monster doesn't exist, findIndex will return -1) - https://www.w3schools.com/jsref/jsref_findindex.asp
+    let i = arrayMonsters.findIndex(
+      (monster) => monster._id.toString() === monsterId,
+    );
 
-    if (i >= arrayMonsters.length) {
+    if (i === -1) {
       res.render("generalReturn.html", {
         headerTitle: "Error",
         message: "El monstruo no existe!",
@@ -582,8 +556,8 @@ router.get("/deleteMonster", async (req, res) => {
         destination: "Home",
       });
     } else {
-      let monsterName = arrayMonsters[i].name;
-      arrayMonsters.splice(i, 1);
+      const monsterName = arrayMonsters[i].name;
+      arrayMonsters.splice(i, 1); // https://www.w3schools.com/jsref/jsref_splice.asp
 
       //update the array of Monsters in DB
       await database.deleteMonster(zoneId, arrayMonsters);
@@ -600,34 +574,39 @@ router.get("/deleteMonster", async (req, res) => {
 
 // Call to render the Monsters Form 1st step to the creation or edit of Monsters
 router.get("/formMonster", async (req, res) => {
-  const zone = await database.getZone(req.query.zoneId);
+  const zoneId = req.query.zoneId;
+  const monsterId = req.query.monsterId;
 
-  if (!zone) {
+  if ((await database.zoneExists(zoneId)) === false) {
     res.render("generalReturn.html", {
       headerTitle: "Error",
       message: "La zona no existe!",
       destinationLink: "/",
       destination: "Home",
     });
-  }
-  if (!req.query.monsterId) {
-    return renderMonsterForm(res, zone);
-  }
+    //
+  } else {
+    if (!monsterId) {
+      renderMonsterForm(res, zone);
+      //
+    } else {
+      const monster = await database.getMonster(zoneId, monsterId);
 
-  const monster = zone.monsters.find(
-    (item) => item._id.toString() === req.query.monsterId,
-  );
+      if (!monster) {
+        res.render("generalReturn.html", {
+          headerTitle: "Error",
+          message: "El monstruo no existe!",
+          destinationLink: `./details?id=${zoneId}`,
+          destination: "Zona",
+        });
+        //
+      } else {
+        const zone = await database.getZone(zoneId);
 
-  if (!monster) {
-    res.render("generalReturn.html", {
-      headerTitle: "Error",
-      message: "El monstruo no existe!",
-      destinationLink: `./details?id=${zone._id}`,
-      destination: "Zona",
-    });
+        renderMonsterForm(res, zone, monster);
+      }
+    }
   }
-
-  renderMonsterForm(res, zone, monster);
 });
 
 // /newMonster
@@ -635,66 +614,44 @@ router.post(
   "/newMonster",
   upload.single("formDetailsMonsterImage"),
   async (req, res) => {
-    let id = req.query.id;
-    let monster = buildMonster(req, req.file.filename);
-    let errorMessage = await verifyMonsterValues(monster, id);
+    const zoneId = req.query.id;
+    let zoneName = await database.getZone(zoneId);
+    zoneName = zoneName.name;
+
+    let monster = buildMonster(req, req?.file?.filename);
+    monster.habitat = zoneName;
+
+    let errorMessage = await verifyMonsterValues(monster, zoneId);
 
     if (errorMessage === "") {
-      await database.addMonster(id, monster);
+      await database.addMonster(zoneId, monster);
 
       res.render("generalReturn.html", {
         headerTitle: "Todo correcto!",
         message: `El monstruo ${monster.name} ha sido añadido correctamente!`,
-        destinationLink: `./details?id=${id}`,
+        destinationLink: `./details?id=${zoneId}`,
         destination: "Zona",
       });
+      //
     } else {
       res.render("generalReturn.html", {
         headerTitle: "Error",
         message: `Error : ${errorMessage}`,
-        destinationLink: `./details?id=${id}`,
+        destinationLink: `./details?id=${zoneId}`,
         destination: "Zona",
       });
     }
   },
 );
 
-// /formMonster
-router.get("/formMonster", async (req, res) => {
-  let zone = await database.getZone(req.query.zoneId);
-
-  if (!zone) {
-    res.render("generalReturn.html", {
-      headerTitle: "Error",
-      message: "La zona no existe!",
-      destinationLink: "/",
-      destination: "Zona",
-    });
-  }
-
-  const monster = zone.monsters.find(
-    (item) => item._id.toString() === req.query.monsterId,
-  );
-
-  if (!monster) {
-    res.render("generalReturn.html", {
-      headerTitle: "Error",
-      message: "El monstruo no existe!",
-      destinationLink: "/details?id=" + req.query.zoneId,
-      destination: "Zona",
-    });
-  }
-
-  renderMonsterForm(res, zone, monster);
-});
-
 // /updateMonster
 router.post(
   "/updateMonster",
   upload.single("formDetailsMonsterImage"),
   async (req, res) => {
-    let zoneId = req.query.zoneId;
-    let monsterId = req.query.monsterId;
+    const zoneId = req.query.zoneId;
+    const monsterId = req.query.monsterId;
+
     let oldMonster = await database.getMonster(zoneId, monsterId);
 
     let oldImage = oldMonster.image;
@@ -702,6 +659,7 @@ router.post(
     if (req?.file?.filename) oldImage = req?.file?.filename;
 
     let newMonster = buildMonster(req, oldImage);
+    newMonster.habitat = oldMonster.habitat;
 
     let errorMessage = await verifyMonsterValues(
       newMonster,
@@ -715,14 +673,15 @@ router.post(
       res.render("generalReturn.html", {
         headerTitle: "Todo correcto!",
         message: `El monstruo ${newMonster.name} se ha actualizado correctamente`,
-        destinationLink: "/details?id=" + req.query.zoneId,
+        destinationLink: "/details?id=" + zoneId,
         destination: "Zona",
       });
+      //
     } else {
       res.render("generalReturn.html", {
         headerTitle: "Error",
         message: `Error : ${errorMessage}`,
-        destinationLink: "/details?id=" + req.query.zoneId,
+        destinationLink: "/details?id=" + zoneId,
         destination: "Zona",
       });
     }
@@ -734,7 +693,7 @@ router.post(
   "/updateZone",
   upload.single("formIndexImage"),
   async (req, res) => {
-    let zoneId = req.query.id;
+    const zoneId = req.query.id;
     let zone = await database.getZone(zoneId);
 
     if (zone === null) {
@@ -814,7 +773,9 @@ router.get("/search", async (req, res) => {
     nextPage: currentPage + 1,
     hasPrevious: currentPage > 1,
     hasNext: currentPage < totalPages,
-    getRanks,getDifficulty,getTemperature
+    getRanks,
+    getDifficulty,
+    getTemperature,
   });
 });
 
@@ -827,7 +788,9 @@ router.get("/showDifficulty", async (req, res) => {
   res.render("index.html", {
     headerTitle: "Dificultad:",
     zones,
-    getRanks,getDifficulty,getTemperature
+    getRanks,
+    getDifficulty,
+    getTemperature,
   });
 });
 
@@ -850,8 +813,9 @@ router.get("/showRank", async (req, res) => {
   res.render("index.html", {
     headerTitle: "Categoria:",
     zones,
-    getRanks,getDifficulty,getTemperature
-
+    getRanks,
+    getDifficulty,
+    getTemperature,
   });
 });
 
@@ -860,12 +824,13 @@ router.get("/showTemperature", async (req, res) => {
 
   let filter = { temperature: temperature };
   let zones = await database.getZonesWithFilter(filter);
-  
 
   res.render("index.html", {
     headerTitle: "Temperatura:",
     zones,
-    getRanks,getDifficulty,getTemperature,
-    filter:filter
+    getRanks,
+    getDifficulty,
+    getTemperature,
+    filter: filter,
   });
 });

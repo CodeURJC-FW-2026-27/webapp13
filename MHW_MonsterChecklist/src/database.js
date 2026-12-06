@@ -12,6 +12,8 @@ export const zones = db.collection("Zones"); //Document with the Zones (named "z
 await zones.createIndex({ name: "text" }); //Creates an index (to get the names faster)
 export const UPLOADS_FOLDER = "./uploads"; //Where to save the uploaded data (photos)
 
+// Zone operations
+
 export async function addZone(newZone) {
   return await zones.insertOne(newZone);
 }
@@ -20,12 +22,16 @@ export async function addZones(newZones) {
   return await zones.insertMany(newZones);
 }
 
+export async function zoneExists(zoneId) {
+  const zone = await zones.findOne({ _id: new ObjectId(zoneId) });
+  return zone !== null;
+}
+
 export async function deleteZone(zoneId) {
   return await zones.findOneAndDelete({ _id: new ObjectId(zoneId) });
 }
 
 export async function deleteZones() {
-  // delete all the saved zones
   return await zones.deleteMany();
 }
 
@@ -35,6 +41,14 @@ export async function getZone(zoneId) {
 
 export async function getZones() {
   return await zones.find().toArray();
+}
+
+export async function getZoneMonsters(zoneId) {
+  const monsters = await zones.findOne(
+    { _id: new ObjectId(zoneId) },
+    { projection: { monsters: 1 } }, // https://www.mongodb.com/es/docs/drivers/node/current/crud/query/project/
+  ); // only get the monsters field from the zone document
+  return monsters ? monsters.monsters : []; // return an empty array if the zone is not found or has no monsters
 }
 
 export async function updateZone(zoneId, updateZone) {
@@ -55,6 +69,23 @@ export async function updateZone(zoneId, updateZone) {
   );
 }
 
+export async function getZoneNames() {
+  //from MongoDB documentation - https://www.mongodb.com/es/docs/drivers/node/current/crud/query/project/#single-field
+  // return only* the name field
+  const projectFields = { _id: 0, name: 1 };
+  const cursor = zones.find().project(projectFields);
+
+  let names = [];
+
+  for await (const doc of cursor) {
+    names.push(doc.name);
+  }
+
+  return names;
+}
+
+// Monster operations
+
 export async function addMonster(zoneId, monster) {
   monster._id = new ObjectId();
   return await zones.updateOne(
@@ -63,29 +94,39 @@ export async function addMonster(zoneId, monster) {
   );
 }
 
-export async function deleteMonster(zoneId, updateMonsters) {
+export async function deleteMonster(zoneId, updateMonstersArray) {
   return await zones.updateOne(
     { _id: new ObjectId(zoneId) },
-    { $set: { monsters: updateMonsters } },
+    { $set: { monsters: updateMonstersArray } },
   );
 }
 
 export async function getMonster(zoneId, monsterId) {
-  let zone = await zones.findOne({ _id: new ObjectId(zoneId) });
+  const monster = await zones.findOne(
+    { _id: new ObjectId(zoneId), "monsters._id": new ObjectId(monsterId) },
+    { projection: { "monsters.$": 1 } }, // for the monsters.$   - https://www.mongodb.com/es/docs/manual/reference/operator/projection/positional/
+  );
 
-  let monster = zone.monsters.find((m) => m._id.toString() === monsterId);
-  //arrrow function to verify if i found the monster using the id
-
-  return monster;
+  return monster?.monsters ? monster.monsters[0] : null; // return the first monster if found, otherwise return null
 }
 
 export async function updateMonster(zoneId, monsterId, newMonster) {
   newMonster._id = new ObjectId(monsterId);
   return await zones.updateOne(
     { _id: new ObjectId(zoneId), "monsters._id": new ObjectId(monsterId) },
-    { $set: { "monsters.$": newMonster } },
+    { $set: { "monsters.$": newMonster } }, // for the $set   - https://www.mongodb.com/es/docs/drivers/node/current/crud/update/modify/
   );
 }
+
+export async function getMonsterNames(zoneId) {
+  const query = { _id: new ObjectId(zoneId) };
+  const projectFields = { _id: 0, "monsters.name": 1 };
+  const names = await zones.findOne(query, { projection: projectFields });
+
+  return names?.monsters ? names.monsters.map((monster) => monster.name) : []; // return the array of monster names if found, otherwise return an empty array
+}
+
+// Pagination and search operations
 
 export async function getZonesPage(page, pageSize) {
   return await zones
@@ -122,34 +163,8 @@ export async function countZonesByName(nameInput) {
   return await zones.countDocuments(filter);
 }
 
+// Filter operations
+
 export async function getZonesWithFilter(filter) {
   return await zones.find(filter).toArray();
-}
-
-export async function getZoneNames() {
-  //from MongoDB documentation - https://www.mongodb.com/es/docs/drivers/node/current/crud/query/project/#single-field
-  // return only* the name field
-  const projectFields = { _id: 0, name: 1 };
-  const cursor = zones.find().project(projectFields);
-  let names = [];
-
-  for await (const doc of cursor) {
-    names.push(doc.name);
-  }
-
-  return names;
-}
-
-//usar proyeccion para obtener solo los nombres de los monstruos de una zona
-export async function getMonsterNames(zoneId) {
-  const zone = await getZone(zoneId);
-  let monsterNames = [];
-
-  if (zone.monsters) {
-    for (let monster of zone.monsters) monsterNames.push(monster.name);
-
-    return monsterNames;
-  }
-
-  return;
 }
