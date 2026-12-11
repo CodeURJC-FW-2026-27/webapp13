@@ -5,6 +5,7 @@ import * as database from "./database.js";
 
 const router = express.Router();
 export default router;
+//app.use(express.json())//required Middleware to interpret JSON
 
 const upload = multer({ dest: "uploads/" });
 
@@ -486,7 +487,8 @@ router.post("/newZone", upload.single("formIndexImage"), async (req, res) => {
   if (errorMessage === "") {
     await database.addZone(newZone);
     console.log(newZone._id);
-    res.render("generalReturn.html", {
+    res.json(newZone)
+    /*res.render("generalReturn.html", {
       headerTitle: "Todo correcto!",
       message: `La zona ${newZone.name} se ha añadido correctamente!`,
       destinationLink: `/details?id=${newZone._id}`,
@@ -498,7 +500,7 @@ router.post("/newZone", upload.single("formIndexImage"), async (req, res) => {
       message: `Error : ${errorMessage}`,
       destinationLink: "/form_index",
       destination: "Form de nueva zona",
-    });
+    });*/
   }
 });
 

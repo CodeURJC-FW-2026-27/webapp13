@@ -14,6 +14,7 @@
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="/css/styles.css" rel="stylesheet" />
     <link href="/css/form.css" rel="stylesheet" />
+    <script src="/js/formZoneApp.js"></script>
   </head>
   <body>
     <div class="container-fluid mainContainer px-0">
@@ -23,7 +24,7 @@
       <div class="row">
         <div class="col-md-8">
           <!-- formAction, submitLabel y cancelLink los decide el router (crear o editar) -->
-          <form method="post" action="{{formAction}}" enctype="multipart/form-data">
+          <form onsubmit="uploadNewZone(event)">
             <!-- Name -->
             <div class="form-group formDiv">
               <label for="formIndexName">Name</label>
@@ -97,6 +98,9 @@
               {{#isEdit}}
               <small class="form-text">Déjalo vacío para conservar la imagen actual.</small>
               {{/isEdit}}
+              <button type="button" class="btn btn-secondary mt-2" 
+                onclick="deleteImage()">Borrar Imagen
+              </button>
             </div>
 
             <!-- Environment -->
@@ -160,20 +164,24 @@
           <!-- Preview box for the image and attributes of the hunting zone -->
           <div id="forumIndexPreviewBox">
             {{#isEdit}}
-            <div>
+            <div id="oldImageBox">
               <p style="margin-bottom: 0px;"> Foto vieja</p>
               <img
               src="/image?filename={{zone.image}}"
-              style="display: block; width: 100%; height: auto"
+              style="width: 100%; height: auto"
               alt="Imagen actual de {{zone.name}}"
             />
-          </div>
-            
+            </div>
             {{/isEdit}}
-            {{^isEdit}}
-            Pequeño preview de la foto usando javascript o algo (que se hara
-            luego, ya que ahora no esta permitido)
-            {{/isEdit}}
+
+            <!--Image Preview Placeholder-->
+            <div id="imagePreview" style="display: none">
+              <p>Pequeño preview de la foto usando javascript o algo (que se hara 
+                luego, ya que ahora no esta permitido)
+              </p>
+              
+              <img id="imagePreviewImg" class="card-img-top" alt="Vista previa de la imagen">
+            </div>
           </div>
         </div>
       </div>

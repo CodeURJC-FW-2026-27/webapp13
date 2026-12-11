@@ -1,8 +1,7 @@
-const LIMIT_ZONES_SHOWN = 3;
+const LIMIT_ZONES_SHOWN = 6;
 let index=6;
 let loading = false;
 let finished = false;
-
 function getDifficulty(zone) {
   return "⭐".repeat(zone.difficulty);
 };
@@ -56,7 +55,9 @@ document.addEventListener("DOMContentLoaded", () =>{
         //checks everytime the position of the Vertical Scroll bar
         const isBottom = 
             window.innerHeight + window.scrollY >=
-            document.documentElement.scrollHeight;
+            document.documentElement.scrollHeight - 10;
+        console.log(window.innerHeight + window.scrollY)
+        console.log(isBottom)
             
         //if the scrollbar reaches the bottom it triggers the function
         if (isBottom){
@@ -69,16 +70,19 @@ async function loadMoreZones(){
   if (loading || finished) return;
 
   loading = true;
+  const spinner = document.getElementById("zonesSpinner");
+  spinner.style.display = "block";
 
   try{
 
     const response = await fetch(`/loadMoreZones?index=${index}&limit=${LIMIT_ZONES_SHOWN}`);
   
     if (!response.ok){
-        throw new Error(`Errir al cargar zonas: ${response.status}`);
+        throw new Error(`Error al cargar zonas: ${response.status}`);
     }
+    
     const newZones = await response.json();
-    if (newZones === 0){
+    if (newZones.length === 0){
       finished = true;
       return;
     }
@@ -87,46 +91,46 @@ async function loadMoreZones(){
     index+=newZones.length;
     for (let i=0;i<newZones.length;i++){
         zonesDiv.innerHTML += 
-        `<div class="col IndexCol">
-        <div class="card">
-                  <a href="./details?id=${newZones[i]._id}"
-                    ><img
-                      class="card-img-top"
-                      src="/image?filename=${newZones[i].image}"
-                      alt="..."
-                  /></a>
-                  <div class="card-body">
-            <h2 class="card-title h4">${newZones[i].name}</h2>
-            <table class="table">
-                <tr>
-                <td>Dificultad</td>
-                <td>${getDifficulty(newZones[i])}</td>
-                </tr>
-                <tr>
-                <td>Categoria</td>
-                <td>${getRanks(newZones[i])}</td>
-                </tr>
-                
-                <tr>
-                <td>Temperatura</td>
-                <td>${getTemperature(newZones[i])}</td>
-                </tr>
-            </table>
-            <p class="card-text">${newZones[i].description}</p>
-            <a class="btn btn-primary" href="./details?id=${newZones[i]._id}"
-                >Detalles →
-            </a>
-            </div>       
-        </div>
-    </div>
-    </div>`
-        
-    }
+        `        
+        <div class="col IndexCol">
+          <div class="card">
+                    <a href="./details?id=${newZones[i]._id}"
+                      ><img
+                        class="card-img-top"
+                        src="/image?filename=${newZones[i].image}"
+                        alt="..."
+                    /></a>
+                    <div class="card-body">
+              <h2 class="card-title h4">${newZones[i].name}</h2>
+              <table class="table">
+                  <tr>
+                  <td>Dificultad</td>
+                  <td>${getDifficulty(newZones[i])}</td>
+                  </tr>
+                  <tr>
+                  <td>Categoria</td>
+                  <td>${getRanks(newZones[i])}</td>
+                  </tr>
+                  
+                  <tr>
+                  <td>Temperatura</td>
+                  <td>${getTemperature(newZones[i])}</td>
+                  </tr>
+              </table>
+              <p class="card-text">${newZones[i].description}</p>
+              <a class="btn btn-primary" href="./details?id=${newZones[i]._id}"
+                  >Detalles →
+              </a>
+              </div>       
+          </div>
+        </div>`
+      }
 
   }catch (error){
     console.error("NO se pudieron cargar más zonas")
   }finally{
     loading = false;
+    spinner.style.display="none"
   }
 
 }
