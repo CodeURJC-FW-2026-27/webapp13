@@ -1,15 +1,39 @@
-async function uploadNewZone(event){
+async function submitZone(event){
     event.preventDefault();
-    const zoneFormData= new FormData(event.target);
 
-    const response = await fetch(`/newZone`,{
-        method: "POST",
-        body: zoneFormData,
-    });
-    //Queda por redireccionar al usuario pero se sube correctamente
-    const result = await response.json();
-    
-    alert(`Se ha añadido la Zona, ${result._id}`)
+    const form = event.target;
+    const zoneFormData= new FormData(form);
+    const errorBox = document.getElementById("formError");
+    const loadingBox= document.getElementById("loadingBox");
+    const formZone= document.getElementById("zoneForm");
+    // Status "sending": spinner and submit button are disabled to avoid sending 
+    //  multiple petitions to the DB
+    errorBox.style.display = "none";
+    loadingBox.style.display="block";//show Spinner
+    formZone.style.display="none"; //Hide Form
+
+    try{       
+        //
+///     Error management on client are still missing
+        //
+        let response = await fetch(form.action,{
+            method: "POST",
+            body: zoneFormData,
+        });
+        //to this point new Zone is created, now we redirect the User
+        const result = await response.json().catch(() => ({}));;
+        
+        if (!response.ok) {
+            throw new Error(result.error || `Error del servidor (${response.status})`);
+        }
+        // Success: redirect to the New Zone Details Page
+        window.location.replace(`/details?id=${result._id}`);
+    }catch(error){
+        errorBox.textContent = error.message;
+        errorBox.style.display = "block";
+        loadingBox.style.display="none";//hide Spinner
+        formZone.style.display="block"; //show Form
+    }
 }
 
 function previewImage(){

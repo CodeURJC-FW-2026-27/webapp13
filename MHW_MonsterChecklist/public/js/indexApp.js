@@ -56,9 +56,7 @@ document.addEventListener("DOMContentLoaded", () =>{
         const isBottom = 
             window.innerHeight + window.scrollY >=
             document.documentElement.scrollHeight - 10;
-        console.log(window.innerHeight + window.scrollY)
-        console.log(isBottom)
-            
+          
         //if the scrollbar reaches the bottom it triggers the function
         if (isBottom){
             loadMoreZones();

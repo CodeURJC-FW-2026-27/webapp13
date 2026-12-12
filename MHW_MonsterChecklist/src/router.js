@@ -284,7 +284,7 @@ function renderZoneForm(res, zone = null) {
 
     isEdit, // if it's a new zone or it's to edit a zone
     zone, // when it's a new zone, this is null: {{zone.name}} doesn't return anything
-    formAction: isEdit ? `/updateZone?id=${zone._id}` : "/newZone", // true/false
+    formAction: isEdit ? `/updateZone?id=${zone._id}` : `/newZone`, // true/false
     submitLabel: isEdit ? "Actualizar" : "Guardar",
     cancelLink: isEdit ? `/details?id=${zone._id}` : "/",
     imageRequired: !isEdit, // if we are editing the zone, we can reuse the image, so the image is not required
@@ -481,26 +481,17 @@ router.get("/updateZoneForm", async (req, res) => {
 // /newZone - saves new zone to database
 router.post("/newZone", upload.single("formIndexImage"), async (req, res) => {
   const newZone = buildZone(req, req?.file?.filename); // the file could not exist, so we first check for that
-
+  newZone.monsters = [];
   const errorMessage = await verifyZoneValues(newZone);
 
   if (errorMessage === "") {
     await database.addZone(newZone);
-    console.log(newZone._id);
-    res.json(newZone)
-    /*res.render("generalReturn.html", {
-      headerTitle: "Todo correcto!",
-      message: `La zona ${newZone.name} se ha añadido correctamente!`,
-      destinationLink: `/details?id=${newZone._id}`,
-      destination: "Ver Zona",
-    });
+
+    //we need the zone id to redirect to its details page
+    res.json({_id:newZone._id});
   } else {
-    res.render("generalReturn.html", {
-      headerTitle: "Error",
-      message: `Error : ${errorMessage}`,
-      destinationLink: "/form_index",
-      destination: "Form de nueva zona",
-    });*/
+    //Error not contorlled on the client side
+    return res.status(400).json({ error: errorMessage});
   }
 });
 
@@ -511,12 +502,7 @@ router.get("/deleteZone", async (req, res) => {
   const zone = await database.getZone(zoneId);
 
   if (zone === null) {
-    res.render("generalReturn.html", {
-      headerTitle: "Error",
-      message: "La zona no existe!",
-      destinationLink: "/",
-      destination: "Home",
-    });
+    res.render('index');
   } else {
     await database.deleteZone(zoneId);
     res.render("generalReturn.html", {
@@ -699,13 +685,9 @@ router.post(
     let zone = await database.getZone(zoneId);
 
     if (zone === null) {
-      res.render("generalReturn.html", {
-        headerTitle: "Error",
-        message: "La zona no existe!",
-        destinationLink: "/",
-        destination: "Home",
-      });
+      res.status(404).json({error:"La zona NO existe",status:404})
     } else {
+      //filling the inputs
       let oldImage = zone.image;
 
       if (req?.file?.filename) oldImage = req?.file?.filename;
@@ -716,27 +698,18 @@ router.post(
 
       if (errorMessage === "") {
         newZone.monsters = [];
-
-        for (let monster of zone.monsters) {
-          monster.habitat = newZone.name;
-          newZone.monsters.push(monster);
+        //if the Zone has monsters init we copy them into the new Zone monsters array else it´ll be an empty array
+        if (zone.monsters.length!==0){
+          for (let monster of zone.monsters) {
+            monster.habitat = newZone.name;
+            newZone.monsters.push(monster);
+          }
         }
-
         await database.updateZone(zoneId, newZone);
-
-        res.render("generalReturn.html", {
-          headerTitle: "Todo correcto!",
-          message: `La zona de nombre ${newZone.name} fue modificada correctamente!`,
-          destinationLink: "/details?id=" + zoneId,
-          destination: "Zona",
-        });
+        //Redireccion a details desde cliente
+        res.json({_id:zoneId});
       } else {
-        res.render("generalReturn.html", {
-          headerTitle: "Error",
-          message: `Error : ${errorMessage}`,
-          destinationLink: "/form_index",
-          destination: "Form de nueva zona",
-        });
+        res.status(400).json({error:"La zona NO existe", status:404})
       }
     }
   },
