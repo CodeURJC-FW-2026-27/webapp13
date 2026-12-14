@@ -45,7 +45,6 @@ async function deleteZone(){
         loadingBox.style.display="none";//hide Spinner
         formZone.style.display="block"; //show Form
     }
-
 }
 
 async function submitMonster(event) {

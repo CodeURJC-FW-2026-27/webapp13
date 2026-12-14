@@ -45,12 +45,12 @@
                     class="dropdown-menu"
                     aria-labelledby="dropdownMenuButton1"
                   >
-                    <li><a href="showDifficulty?difficulty=1">⭐</a></li>
-                    <li><a href="showDifficulty?difficulty=2">⭐⭐</a></li>
-                    <li><a href="showDifficulty?difficulty=3">⭐⭐⭐</a></li>
-                    <li><a href="showDifficulty?difficulty=4">⭐⭐⭐⭐</a></li>
+                    <li><a href="/filter/difficulty?difficulty=1">⭐</a></li>
+                    <li><a href="/filter/difficulty?difficulty=2">⭐⭐</a></li>
+                    <li><a href="/filter/difficulty?difficulty=3">⭐⭐⭐</a></li>
+                    <li><a href="/filter/difficulty?difficulty=4">⭐⭐⭐⭐</a></li>
                     <li>
-                      <a href="showDifficulty?difficulty=5">⭐⭐⭐⭐⭐</a>
+                      <a href="/filter/difficulty?difficulty=5">⭐⭐⭐⭐⭐</a>
                     </li>
                   </ul>
                 </form>
@@ -69,9 +69,9 @@
                     class="dropdown-menu"
                     aria-labelledby="dropdownMenuButton1"
                   >
-                    <li><a href="showRank?rank=LR">Low Rank</a></li>
-                    <li><a href="showRank?rank=HR">High Rank</a></li>
-                    <li><a href="showRank?rank=MR">Master Rank</a></li>
+                    <li><a href="/filter/rank?rank=LR">Low Rank</a></li>
+                    <li><a href="/filter/rank?rank=HR">High Rank</a></li>
+                    <li><a href="/filter/rank?rank=MR">Master Rank</a></li>
                   </ul>
                 </div>
 
@@ -90,15 +90,15 @@
                     aria-labelledby="dropdownMenuButton1"
                   >
                     <li>
-                      <a href="showTemperature?temperature=0">Frostbite</a>
+                      <a href="/filter/temperature?temperature=0">Frostbite</a>
                     </li>
                     <li>
-                      <a href="showTemperature?temperature=1"
+                      <a href="/filter/temperature?temperature=1"
                         >Temperate Climate</a
                       >
                     </li>
                     <li>
-                      <a href="showTemperature?temperature=2">Scorching</a>
+                      <a href="/filter/temperature?temperature=2">Scorching</a>
                     </li>
                   </ul>
                 </div>
@@ -194,7 +194,7 @@
           <p>No areas found.</p>
           {{/zones}}
         </div>
-          <div id="zonesSpinner" class="text-center my-4">
+          <div id="zonesSpinner" class="text-center my-4" style="display: none;">
             <div class="spinner-border" role="status">
               <span class="visually-hidden">Cargando zonas...</span>
             </div>

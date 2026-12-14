@@ -1,0 +1,12 @@
+LINKS
+
+https://startbootstrap.com/previews/blog-home
+-enlace al template de bootstrap
+
+https://bootswatch.com/solar/
+-enlace al template de los botones
+
+https://github.com/CodeURJC-FW-2026-27/webapp13
+-enlace al github
+
+

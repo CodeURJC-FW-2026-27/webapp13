@@ -1,10 +1,11 @@
 const LIMIT_ZONES_SHOWN = 6;
-let index=6;
+let index = 6;
 let loading = false;
 let finished = false;
+
 function getDifficulty(zone) {
   return "⭐".repeat(zone.difficulty);
-};
+}
 
 function getRanks(zone) {
   let s = "";
@@ -22,7 +23,7 @@ function getRanks(zone) {
   }
 
   return s;
-};
+}
 
 function getTemperature(zone) {
   let s = "";
@@ -42,54 +43,58 @@ function getTemperature(zone) {
   }
 
   return s;
-};
+}
 
-document.addEventListener("DOMContentLoaded", () =>{
-        window.addEventListener("scroll",() => {
+document.addEventListener("DOMContentLoaded", () => {
+  window.addEventListener("scroll", () => {
+    let infiniteScrollFlag = document
+      .getElementById("zonesDiv")
+      .getAttribute("data-infinite-scroll");
+    //if the infiniteScrollFlag is true then loadMoreZones function will trigger
+    // if not we are at a filter or search page so no function is triggered
+    if (infiniteScrollFlag !== "true") return;
 
-          let infiniteScrollFlag=document.getElementById("zonesDiv").getAttribute("data-infinite-scroll");
-          //if the infiniteScrollFlag is true then loadMoreZones function will trigger
-          // if not we are at a filter or search page so no function is triggered
-          if (infiniteScrollFlag !== "true") return;
+    //checks everytime the position of the Vertical Scroll bar
+    const isBottom =
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 10;
 
-        //checks everytime the position of the Vertical Scroll bar
-        const isBottom = 
-            window.innerHeight + window.scrollY >=
-            document.documentElement.scrollHeight - 10;
-          
-        //if the scrollbar reaches the bottom it triggers the function
-        if (isBottom){
-            loadMoreZones();
-        }
-    })
+    //if the scrollbar reaches the bottom it triggers the function
+    if (isBottom) {
+      loadMoreZones();
+    }
+  });
 });
 
-async function loadMoreZones(){
+async function loadMoreZones() {
   if (loading || finished) return;
 
   loading = true;
   const spinner = document.getElementById("zonesSpinner");
   spinner.style.display = "block";
 
-  try{
+  async function addMoreZones()
+  {
+    try {
+      const response = await fetch(
+        `/loadMoreZones?index=${index}&limit=${LIMIT_ZONES_SHOWN}`,
+      ); // try to load more zones
 
-    const response = await fetch(`/loadMoreZones?index=${index}&limit=${LIMIT_ZONES_SHOWN}`);
-  
-    if (!response.ok){
+      if (!response.ok) {
         throw new Error(`Error al cargar zonas: ${response.status}`);
-    }
-    
-    const newZones = await response.json();
-    if (newZones.length === 0){
-      finished = true;
-      return;
-    }
-    const zonesDiv = document.getElementById("zonesDiv");
-    
-    index+=newZones.length;
-    for (let i=0;i<newZones.length;i++){
-        zonesDiv.innerHTML += 
-        `        
+      } // error
+
+      const newZones = await response.json();
+      if (newZones.length === 0) {
+        finished = true;
+        return;
+      } // if there are no more zones
+
+      const zonesDiv = document.getElementById("zonesDiv");
+
+      index += newZones.length;
+      for (let i = 0; i < newZones.length; i++) {
+        zonesDiv.innerHTML += `        
         <div class="col IndexCol">
           <div class="card">
                     <a href="./details?id=${newZones[i]._id}"
@@ -121,16 +126,15 @@ async function loadMoreZones(){
               </a>
               </div>       
           </div>
-        </div>`
+        </div>`;
       }
-
-  }catch (error){
-    console.error("NO se pudieron cargar más zonas")
-  }finally{
-    loading = false;
-    spinner.style.display="none"
+    } catch (error) {
+      console.error("NO se pudieron cargar más zonas");
+    } finally {
+      loading = false;
+      spinner.style.display = "none";
+    }
   }
 
+  setTimeout(() => addMoreZones(),500);
 }
-
-
