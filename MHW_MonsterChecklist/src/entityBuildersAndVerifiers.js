@@ -1,3 +1,5 @@
+import * as database from "./database.js";
+
 //function to build a new Zone object from the form data (can use to update or create a new Zone)
 export function buildZone(req, newImage) {
   const name = req.body.formIndexName.toString();
