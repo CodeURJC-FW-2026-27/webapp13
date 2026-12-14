@@ -35,6 +35,9 @@ export default router;
 
 const upload = multer({ dest: "uploads/" });
 
+//
+//
+//
 // Verify filter applied
 router.get("/", async (req, res) => {
   //number of Zones shown per page
@@ -437,23 +440,25 @@ router.get("/search", async (req, res) => {
   });
 });
 
-router.get("/showDifficulty", async (req, res) => {
-  let difficulty = Number(req.query.difficulty);
+router.get("/filter/:filter", async (req, res) => {
+  const filter = req.params.filter.toString();
 
-  let filter = { difficulty: difficulty };
-  let zones = await database.getZonesWithFilter(filter);
+  let zones = null;
+  let headerTitle = null;
+  let filterD = null;
 
-  res.render("index.html", {
-    headerTitle: "Dificultad:",
-    zones,
-    getRanks,
-    getDifficulty,
-    getTemperature,
-  });
-});
+  function tempToString(t) {
+    switch (t) {
+      case 0:
+        return "Frostbite";
+      case 1:
+        return "Temperate climate";
+      case 2:
+        return "Scorching";
+    }
+  }
 
-router.get("/showRank", async (req, res) => {
-  function getRank(r) {
+  function rankToNumber(r) {
     switch (r) {
       case "LR":
         return 0;
@@ -463,32 +468,46 @@ router.get("/showRank", async (req, res) => {
         return 2;
     }
   }
-  let rank = getRank(req.query.rank);
 
-  let filter = { [`ranks.${rank}`]: true };
-  let zones = await database.getZonesWithFilter(filter);
+  function difficultyToNumber(d) {
+    return parseInt(d);
+  }
+
+  switch (filter) {
+    case "difficulty":
+      let difficulty = difficultyToNumber(req.query.difficulty);
+      filterD = { difficulty: difficulty };
+
+      zones = await database.getZonesWithFilter(filterD);
+
+      headerTitle = `Dificultad: ${"⭐".repeat(difficulty)}`;
+
+      console.log(difficulty, filter, zones, headerTitle);
+      break;
+    case "rank":
+      let rank = req.query.rank;
+      filterD = { [`ranks.${rankToNumber(rank)}`]: true };
+      zones = await database.getZonesWithFilter(filterD);
+
+      headerTitle = `Categoria: ${rank}`;
+
+      break;
+    case "temperature":
+      let temperature = Number(req.query.temperature);
+
+      filterD = { temperature: temperature };
+      zones = await database.getZonesWithFilter(filterD);
+
+      headerTitle = `Temperatura: ${tempToString(temperature)}`;
+      break;
+  }
 
   res.render("index.html", {
-    headerTitle: "Categoria:",
+    headerTitle,
     zones,
     getRanks,
     getDifficulty,
     getTemperature,
-  });
-});
-
-router.get("/showTemperature", async (req, res) => {
-  let temperature = Number(req.query.temperature);
-
-  let filter = { temperature: temperature };
-  let zones = await database.getZonesWithFilter(filter);
-
-  res.render("index.html", {
-    headerTitle: "Temperatura:",
-    zones,
-    getRanks,
-    getDifficulty,
-    getTemperature,
-    filter: filter,
+    infiniteScroll: false,
   });
 });
