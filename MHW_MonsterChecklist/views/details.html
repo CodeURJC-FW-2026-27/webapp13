@@ -73,7 +73,7 @@
               <a class="btn btn-primary" href="/updateZoneForm?id={{_id}}"
                 >Editar</a
               >
-              <a class="btn btn-primary" href="./"
+              <a class="btn btn-primary" href="/"
                 >Volver a la pagina principal</a
               >
             </div>
@@ -82,7 +82,7 @@
         {{/zone}}
         <!-- Nested row for Creaturess-->
 
-        <div class="row row-cols-lg-3 row-cols-md-2 row-cols-1">
+        <div id="monstersList" class="row row-cols-lg-3 row-cols-md-2 row-cols-1">
           <!-- Creatures-->
 
           {{#monsters}}
@@ -137,20 +137,20 @@
                 </tbody>
               </table>
               <p class="card-text">{{information}}</p>
-              <a
-                class="btn btn-primary"
-                href="/deleteMonster?zoneId={{zone._id}}&monsterId={{_id}}"
-                >Borrar</a
+              <button class="btn btn-primary deleteMonsterButton" onclick="deleteMonster(this)"
+                data-idZone="{{zone._id}}" data-idMonster="{{_id}}" data-nameMonster="{{name}}"
+                >Borrar</button
               >
-              <a
+              <button
                 class="btn btn-primary"
                 href="/formMonster?zoneId={{zone._id}}&monsterId={{_id}}"
-                >Editar</a
+                >Editar</button
               >
             </div>
           </div>
-          {{/monsters}} {{^monsters}}
-          <p>No monsters found.</p>
+          {{/monsters}} 
+          {{^monsters}}
+            <p>No monsters found.</p>
           {{/monsters}}
         </div>
 
