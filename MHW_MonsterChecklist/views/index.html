@@ -13,7 +13,7 @@
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="/css/styles.css" rel="stylesheet" />
     <link href="/css/index.css" rel="stylesheet" />
-    <script src="/js/app.js"></script>
+    <script src="/js/indexApp.js"></script>
   </head>
 
   <body>
@@ -154,8 +154,8 @@
           data-infinite-scroll="{{infiniteScroll}}"
         >
           <!-- Zones-->
-          {{#zones}}
-          <div class="col IndexCol">
+          {{#zones}}                    
+          <div class="col IndexCol">            
             <div class="card">
               <a href="./details?id={{_id}}"
                 ><img
@@ -174,7 +174,6 @@
                     <td>Categoria</td>
                     <td>{{getRanks}}</td>
                   </tr>
-
                   <tr>
                     <td>Temperatura</td>
                     <td>{{getTemperature}}</td>
@@ -186,12 +185,20 @@
                 </a>
               </div>
             </div>
+            
           </div>
-
-          {{/zones}} {{^zones}}
+          {{/zones}} 
+          
+          
+          {{^zones}}
           <p>No areas found.</p>
           {{/zones}}
         </div>
+          <div id="zonesSpinner" class="text-center my-4">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Cargando zonas...</span>
+            </div>
+          </div>
       </div>
       <!-- End container-->
       <!-- Footer-->
