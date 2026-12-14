@@ -17,4 +17,6 @@ app.use(bodyParser.urlencoded({ extended: true }));
 
 app.use('/', router);
 
+app.use(express.json())//required Middleware to interpret JSON
+
 app.listen(3000, () => console.log('Web ready in http://localhost:3000/'));

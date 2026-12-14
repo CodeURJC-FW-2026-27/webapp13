@@ -3,312 +3,63 @@ import multer from "multer";
 
 import * as database from "./database.js";
 
-import {difficultyMap, effectsMap, elementsMap, rankMap, resistancesMap, speciesMap, temperatureMap, weaknessesMap} from "./defaultVariables.js";
+import {
+  difficultyMap,
+  effectsMap,
+  elementsMap,
+  rankMap,
+  resistancesMap,
+  speciesMap,
+  temperatureMap,
+  weaknessesMap,
+} from "./defaultVariables.js";
+
+import { getRanks, getDifficulty, getTemperature } from "./variableGetters.js";
+
+import {
+  buildMonster,
+  buildZone,
+  verifyMonsterValues,
+  verifyZoneValues,
+} from "./entityBuildersAndVerifiers.js";
+
+import {
+  renderMonsterForm,
+  renderZoneForm,
+  makeMultiOptions,
+  makeRadioSelector,
+} from "./renderers.js";
 
 const router = express.Router();
 export default router;
-//app.use(express.json())//required Middleware to interpret JSON
 
 const upload = multer({ dest: "uploads/" });
 
-function getDifficulty() {
-  return "⭐".repeat(this.difficulty);
-}
+// Verify filter applied
+router.get("/", async (req, res) => {
+  //number of Zones shown per page
+  const lastZone = 6;
+  const initialZone = 0;
 
-function getRanks() {
-  let s = "";
-  if (this.ranks[0]) {
-    s += "LR ";
-  }
-  if (this.ranks[1]) {
-    s += "HR ";
-  }
-  if (this.ranks[2]) {
-    s += "MR";
-  }
-  if (s === "") {
-    s = "None";
-  }
+  // Keep the page number within the valid range.
+  let zones = await database.getZonesPage(initialZone, lastZone);
 
-  return s;
-}
-
-function getTemperature() {
-  let s = "";
-  switch (this.temperature) {
-    case 0:
-      s = "Frostbite";
-      break;
-    case 1:
-      s = "Temperate climate";
-      break;
-    case 2:
-      s = "Scorching";
-      break;
-    default:
-      s = "None";
-      break;
-  }
-
-  return s;
-}
-
-
-
-function makeRadioSelector(choices, isChecked, idPrefix) {
-  return choices.map(([value, label]) => ({
-    value,
-    label,
-    id: `${idPrefix}${value}`,
-    checked: isChecked(value),
-  }));
-}
-
-function makeMultiOptions(choices, currentValue) {
-  return choices.map(([value, label]) => ({
-    value,
-    label,
-    selected: value === currentValue,
-  }));
-}
-
-//function to build a new Zone object from the form data (can use to update or create a new Zone)
-function buildZone(req, newImage) {
-  const name = req.body.formIndexName.toString();
-  const difficulty = parseInt(req.body.formIndexDifficulty);
-
-  const selectedRanks = req.body.formIndexRanks;
-  const ranks = [0, 1, 2].map((rank) => selectedRanks?.includes(String(rank)));
-  // function to map the ranks (ranks is an array that has the values 0, 1, or 2, but they can not be, f.e. [1,3], [3])
-
-  const enviroment = req.body.formIndexEnviroment.toString();
-  const temperature = parseInt(req.body.formIndexTemperature);
-  const description = req.body.formIndexDescription.toString();
-
-  return {
-    name: name,
-    difficulty: difficulty,
-    ranks: ranks,
-    image: newImage,
-    enviroment: enviroment,
-    temperature: temperature,
-    description: description,
-  };
-}
-
-//function to build the monsters from the form
-function buildMonster(req, newImage) {
-  const name = req.body.name.toString();
-  const difficulty = parseInt(req.body.difficulty);
-
-  const selectedRanks = req.body.ranks;
-  const ranks = [0, 1, 2].map((rank) => selectedRanks?.includes(String(rank)));
-  // function to map the ranks (ranks is an array that has the values 0,1,or 2, but they can not be, f.e. [1,3], [3])
-
-  const species = req.body.species;
-  const elements = [req.body.element];
-  const effects = [req.body.effects];
-  const weaknesses = [req.body.weakness];
-  const resistances = [req.body.resistances];
-  const minSize = parseFloat(req.body.minSize);
-  const maxSize = parseFloat(req.body.maxSize);
-  const information = req.body.information.toString();
-
-  return {
-    name: name,
-    difficulty: difficulty,
-    ranks: ranks,
-    image: newImage,
-    species: species,
-    elements: elements,
-    effects: effects,
-    weaknesses: weaknesses,
-    resistances: resistances,
-    minSize: minSize,
-    maxSize: maxSize,
-    information: information,
-  };
-}
-
-//Verify if the Zone Values are correct, returns an error message to display or an empty string if everything is correct
-async function verifyZoneValues(zone, oldName) {
-  if (zone.name === "") return "El nombre es obligatorio!";
-  if (zone.name[0] !== zone.name[0].toUpperCase())
-    return "La primera letra del nombre tiene que estar en mayuscula!";
-
-  if (zone.name.length < 3 || zone.name.length > 100)
-    return "El nombre no coincide con la longitud pedida!";
-
-  //Verify if the name is unique in the database
-  const currentNames = await database.getZoneNames();
-
-  if (
-    currentNames &&
-    currentNames.includes(zone.name) &&
-    zone.name !== oldName
-  ) {
-    return "El nombre tiene que ser unico!";
-  }
-
-  if (!zone.difficulty || zone.difficulty < 1 || zone.difficulty > 5)
-    return "La dificultad es obligatoria!";
-  if (!zone.image) return "La imagen es obligatoria!";
-  if (!zone.ranks.some(Boolean)) return "Las categorias son obligatorias!";
-  if (zone.enviroment === "") return "El entorno es obligatorio!";
-  if (zone.enviroment.length < 3 || zone.enviroment.length > 250)
-    return "El entorno no coincide con la longitud pedida!";
-  if (zone.temperature < 0 || zone.temperature > 2)
-    return "La temperatura es obligatoria";
-  if (zone.description === "") return "La descripcion es obligatoria";
-  if (zone.description.length < 3 || zone.description.length > 600)
-    return "La descripcion no coincide con la longitud pedida!";
-
-  return "";
-}
-
-//Verify if the Monster Values are correct, returns an error message to display or an empty string if everything is correct
-async function verifyMonsterValues(monster, zoneId, oldName = null) {
-  if (!monster.name) return "El nombre es obligatorio!";
-  if (monster.name[0] !== monster.name[0].toUpperCase())
-    return "La primera letra del nombre tiene que estar en mayuscula!";
-
-  if (monster.name.length < 3 || monster.name.length > 100)
-    return "El nombre no coincide con la longitud pedida!";
-
-  const monsterNames = await database.getMonsterNames(zoneId);
-
-  if (
-    monsterNames &&
-    monsterNames.includes(monster.name) &&
-    monster.name !== oldName
-  )
-    return "El nombre tiene que ser unico!";
-
-  if (!monster.difficulty || monster.difficulty < 1 || monster.difficulty > 5)
-    return "La dificultad es obligatoria!";
-  if (!monster.ranks.some(Boolean)) return "Elige al menos una categoria!"; //some(Boolean) - if it has at least 1 Boolean value
-  if (!monster.image) return "La imagen es obligatoria!";
-  if (!monster.species) return "La especie es obligatoria!";
-  if (!monster.elements[0]) return "El elemento es obligatorio!";
-  if (!monster.effects[0]) return "El efecto es obligatorio!";
-  if (!monster.weaknesses[0]) return "La debilidad es obligatoria!";
-  if (!monster.resistances[0]) return "La resistencia es obligatoria!";
-  if (!monster.habitat) return "El hábitat es obligatorio!";
-  if (Number.isNaN(monster.minSize) || Number.isNaN(monster.maxSize))
-    //isNan - verifify if they are not numbers (NAN) so i can return an error
-    return "El tamaño minimo y maximo son obligatorios!";
-  if (monster.minSize > monster.maxSize)
-    return "El tamaño minimo no puede ser mayor que el maximo!";
-  if (!monster.information) return "La informacion es obligatoria!";
-  if (monster.information.length < 3 || monster.information.length > 600)
-    return "La descripcion no coincide con la longitud pedida!";
-  return "";
-}
-
-//function to render the zone form in edit mode or new mode depending if the zone parameter is null (it's a default parameter)
-function renderZoneForm(res, zone = null) {
-  const isEdit = zone !== null; // verify and connvert zone to chech if its null (==)
-
-  res.render("zoneForm.html", {
-    headerTitle: isEdit
-      ? "Actualizar Zona"
-      : "Formulario para añadir Zonas de caza",
-
-    isEdit, // if it's a new zone or it's to edit a zone
-    zone, // when it's a new zone, this is null: {{zone.name}} doesn't return anything
-    formAction: isEdit ? `/updateZone?id=${zone._id}` : `/newZone`, // true/false
-    submitLabel: isEdit ? "Actualizar" : "Guardar",
-    cancelLink: isEdit ? `/details?id=${zone._id}` : "/",
-    imageRequired: !isEdit, // if we are editing the zone, we can reuse the image, so the image is not required
-
-    difficultyOptions: makeRadioSelector(
-      difficultyMap,
-      (parameter) => zone?.difficulty === parameter, // arrow function that we atribute to a variable in the makeRadioSelector function
-      "formIndexDifficultyButton",
-    ), // calculate the isDiff1 to isDiff5 to be true or false so they can be used in the moustache view
-
-    rankOptions: makeRadioSelector(
-      rankMap,
-      (parameter) => zone?.ranks?.[parameter] === true,
-      "formIndexRank",
-    ), // same, need boolean values
-
-    temperatureOptions: makeRadioSelector(
-      temperatureMap,
-      (parameter) => zone?.temperature === parameter,
-      "formIndexTemperature",
-    ), // same
+  // Render the index.html template with the zones and pagination information
+  res.render("index.html", {
+    headerTitle: "Bestiario Monster Hunter",
+    zones,
+    //Activates the infinite scroll ONLY in the index page.
+    infiniteScroll: true,
+    getDifficulty,
+    getRanks,
+    getTemperature,
   });
-}
-
-//function to render the monster form in edit mode or new mode depending if the zone parameter is null (it's a default parameter)
-function renderMonsterForm(res, zone, monster = null) {
-  const isEdit = monster !== null;
-
-  res.render("pageTemplate.html", {
-    headerTitle: isEdit ? "Editar monstruo" : "Añadir monstruo",
-    zone,
-    monster,
-    isEdit,
-
-    formAction: isEdit
-      ? `/updateMonster?zoneId=${zone._id}&monsterId=${monster._id}`
-      : `/newMonster?id=${zone._id}`,
-
-    submitLabel: isEdit ? "Actualizar" : "Crear",
-    cancelLink: `/details?id=${zone._id}`,
-    imageRequired: !isEdit,
-
-    difficultyOptions: makeRadioSelector(
-      difficultyMap,
-      (parameter) => monster?.difficulty === parameter,
-      "monsterDifficulty",
-    ),
-
-    rankOptions: makeRadioSelector(
-      rankMap,
-      (parameter) => monster?.ranks?.[parameter] === true,
-      "monsterRank",
-    ),
-
-    speciesOptions: makeMultiOptions(speciesMap, monster?.species),
-
-    elementOptions: makeMultiOptions(elementsMap, monster?.elements?.[0]),
-
-    effectOptions: makeMultiOptions(effectsMap, monster?.effects?.[0]),
-
-    weaknessOptions: makeMultiOptions(weaknessesMap, monster?.weaknesses?.[0]),
-
-    resistanceOptions: makeMultiOptions(
-      resistancesMap,
-      monster?.resistances?.[0],
-    ),
-  });
-}
-
-  // Verify filter applied
-  router.get("/", async (req, res) => {
-    //number of Zones shown per page
-    const lastZone = 6;
-    const initialZone = 0;
-
-    // Keep the page number within the valid range.
-    let zones = await database.getZonesPage(initialZone, lastZone);
-
-    // Render the index.html template with the zones and pagination information
-    res.render("index.html", {
-      headerTitle: "Bestiario Monster Hunter",
-      zones,
-      //Activates the infinite scroll ONLY in the index page.
-      infiniteScroll: true,
-      getDifficulty,getRanks,getTemperature
-    });
-  });
-router.get("/loadMoreZones", async (req,res) =>{
+});
+router.get("/loadMoreZones", async (req, res) => {
   const index = parseInt(req.query.index);
   const limit = parseInt(req.query.limit);
   //Returns a JSON list
-  const zones = await database.getZonesByScroll(index,limit);
+  const zones = await database.getZonesByScroll(index, limit);
   res.json(zones);
 });
 
@@ -420,10 +171,10 @@ router.post("/newZone", upload.single("formIndexImage"), async (req, res) => {
     await database.addZone(newZone);
 
     //we need the zone id to redirect to its details page
-    res.json({_id:newZone._id});
+    res.json({ _id: newZone._id });
   } else {
     //Error not contorlled on the client side
-    return res.status(400).json({ error: errorMessage});
+    return res.status(400).json({ error: errorMessage });
   }
 });
 
@@ -434,7 +185,7 @@ router.get("/deleteZone", async (req, res) => {
   const zone = await database.getZone(zoneId);
 
   if (zone === null) {
-    res.render('index');
+    res.render("index");
   } else {
     await database.deleteZone(zoneId);
     res.render("generalReturn.html", {
@@ -617,7 +368,7 @@ router.post(
     let zone = await database.getZone(zoneId);
 
     if (zone === null) {
-      res.status(404).json({error:"La zona NO existe",status:404})
+      res.status(404).json({ error: "La zona NO existe", status: 404 });
     } else {
       //filling the inputs
       let oldImage = zone.image;
@@ -631,7 +382,7 @@ router.post(
       if (errorMessage === "") {
         newZone.monsters = [];
         //if the Zone has monsters init we copy them into the new Zone monsters array else it´ll be an empty array
-        if (zone.monsters.length!==0){
+        if (zone.monsters.length !== 0) {
           for (let monster of zone.monsters) {
             monster.habitat = newZone.name;
             newZone.monsters.push(monster);
@@ -639,9 +390,9 @@ router.post(
         }
         await database.updateZone(zoneId, newZone);
         //Redireccion a details desde cliente
-        res.json({_id:zoneId});
+        res.json({ _id: zoneId });
       } else {
-        res.status(400).json({error:"La zona NO existe", status:404})
+        res.status(400).json({ error: "La zona NO existe", status: 404 });
       }
     }
   },
