@@ -3,8 +3,8 @@
 
     <div class="row" id="detailsFormDiv">
       <!---New monster form-->
-      <form method="post" action="{{formAction}}"
-        enctype="multipart/form-data">
+      <form id="formMonsterId" action="{{formAction}}" onsubmit="submitMonster(event)" 
+        data-idZone="{{zone._id}}" data-nameZone="{{zone.name}}">
         <!--Name-->
         <div class="form-group formDiv">
           <label for="formDetailsName">Nombre</label>
@@ -61,7 +61,7 @@
             Imagen de la criatura 
             {{#isEdit}}(Actual: {{monster.image}}){{/isEdit}}
         </label>
-          <input type="file" class="form-control" id="formDetailsMonsterImage"
+          <input type="file" class="form-control" id="formDetailsMonsterImage" accept="image/*"
            name="formDetailsMonsterImage"  {{#imageRequired}}required{{/imageRequired}}/>
         </div>
 
@@ -140,6 +140,7 @@
           <textarea name="information" class="form-control" id="formMonsterDescription" required
             minlength="3" maxlength="600">{{monster.information}}</textarea>
         </div>
+         <div id="formError" class="alert alert-danger" role="alert" hidden></div>
 
         <div class="formButtonLabel formDiv">
           <button type="submit" class="btn btn-primary" value="edit">

@@ -236,12 +236,7 @@ router.get("/deleteMonster", async (req, res) => {
       //update the array of Monsters in DB
       await database.deleteMonster(zoneId, arrayMonsters);
 
-      res.render("generalReturn.html", {
-        headerTitle: "Todo correcto!",
-        message: `El monstruo ${monsterName} ha sido eliminado correctamente!`,
-        destinationLink: `./details?id=${zoneId}`,
-        destination: "Zona",
-      });
+      res.json({monstersArray:arrayMonsters,succes:true,monsterId})
     }
   }
 });
@@ -289,23 +284,21 @@ router.post(
   upload.single("formDetailsMonsterImage"),
   async (req, res) => {
     const zoneId = req.query.id;
-    let zoneName = await database.getZone(zoneId);
-    zoneName = zoneName.name;
+    let zone = await database.getZone(zoneId);
+    let zoneName = zone.name;
+
 
     let monster = buildMonster(req, req?.file?.filename);
     monster.habitat = zoneName;
+
 
     let errorMessage = await verifyMonsterValues(monster, zoneId);
 
     if (errorMessage === "") {
       await database.addMonster(zoneId, monster);
+      zone=await database.getZone(zoneId);
 
-      res.render("generalReturn.html", {
-        headerTitle: "Todo correcto!",
-        message: `El monstruo ${monster.name} ha sido añadido correctamente!`,
-        destinationLink: `./details?id=${zoneId}`,
-        destination: "Zona",
-      });
+      res.json({newMonster:monster,arrayMonsters:zone.monsters});
       //
     } else {
       res.render("generalReturn.html", {
