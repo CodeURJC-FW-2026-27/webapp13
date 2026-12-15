@@ -482,7 +482,7 @@ router.get("/filter/:filter", async (req, res) => {
 
       headerTitle = `Dificultad: ${"⭐".repeat(difficulty)}`;
 
-      console.log(difficulty, filter, zones, headerTitle);
+
       break;
     case "rank":
       let rank = req.query.rank;
