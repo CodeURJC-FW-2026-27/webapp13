@@ -117,9 +117,6 @@ async function deleteMonster(deleteButton){
   p.innerHTML = "Borrando el monstruo: "+ nameMonster;
 
   try{
-
-
-    
     //delete on server
     const response = await fetch(`/deleteMonster?zoneId=${zoneId}&monsterId=${monsterId}`)
     
@@ -161,6 +158,7 @@ function confirmDelete(name){
     return confirm(`¿Estas seguro que quieres borrar la zona:
          ${name} con todos sus monstruos asociados?`);
 }
+
 function addMonsterToHTML(monster,monsterList,zoneId){
       monsterList.innerHTML+=
       `

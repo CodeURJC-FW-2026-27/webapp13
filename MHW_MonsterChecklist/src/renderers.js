@@ -20,10 +20,8 @@ export function renderZoneForm(res, zone = null) {
 
     isEdit, // if it's a new zone or it's to edit a zone
     zone, // when it's a new zone, this is null: {{zone.name}} doesn't return anything
-    formAction: isEdit ? `/updateZone?id=${zone._id}` : `/newZone`, // true/false
     submitLabel: isEdit ? "Actualizar" : "Guardar",
     cancelLink: isEdit ? `/details?id=${zone._id}` : "/",
-    imageRequired: !isEdit, // if we are editing the zone, we can reuse the image, so the image is not required
 
     difficultyOptions: makeRadioSelector(
       difficultyMap,

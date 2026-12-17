@@ -1,11 +1,47 @@
 .formDiv {
-  padding-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 .formButtonLabel {
   margin-bottom: 0px;
 }
 .formContainerItem {
-  text-wrap: nowrap;
+  white-space: nowrap;
   display: inline-block;
+}
+
+#formImagePreviewBox {
+  border: 2px dashed #aaa;
+  border-radius: 8px;
+  padding: 0.2rem;
+  min-height: 40vh;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+#formImagePreviewBox.dragover {
+  background-color: rgba(13, 110, 253, 0.08);
+  border-color: #0d6efd;
+}
+
+#formImagePreviewBox:hover {
+  background-color: rgba(131, 180, 253, 0.08);
+  border-color: #8bbaff;
+}
+
+.imagePreviewStyle {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.mouseThrough
+{
+  pointer-events: none;
+}
+
+#dropHint {
+  color: #777;
+  pointer-events: none;
 }
