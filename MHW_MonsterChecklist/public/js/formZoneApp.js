@@ -1,94 +1,274 @@
+const NAME_MIN_LENGTH = 3;
+const NAME_MAX_LENGTH = 100;
+
+const ENV_MIN_LENGTH = 3;
+const ENV_MAX_LENGTH = 100;
+
+const DESC_MIN_LENGTH = 3;
+const DESC_MAX_LENGTH = 100;
+
+let errors = {};
+
+function doesErrorsExist() {
+  return Object.keys(errors).length != 0;
+}
+
+let timeoutName,
+  timeoutDifficulty,
+  timeoutEnviroment,
+  timeoutTemperature,
+  timeoutDescription,
+  timeoutRanks;
+
+function addListeners() {
+  document
+    .getElementById("formIndexName")
+    .addEventListener("input", function () {
+      clearTimeout(timeoutName); // cancel previous pending call
+
+      timeoutName = setTimeout(() => {
+        verifyName();
+      }, 500);
+    });
+
+  document.getElementsByName("formIndexDifficulty").forEach((element) =>
+    element.addEventListener("change", function () {
+      clearTimeout(timeoutDifficulty); // cancel previous pending call
+
+      timeoutDifficulty = setTimeout(() => {
+        verifyDifficulty();
+      }, 500);
+    }),
+  );
+
+  document.getElementsByName("formIndexRanks").forEach((element) =>
+    element.addEventListener("change", function () {
+      clearTimeout(timeoutRanks); // cancel previous pending call
+
+      timeoutRanks = setTimeout(() => {
+        verifyRanks();
+      }, 500);
+    }),
+  );
+
+  document
+    .getElementById("formIndexEnviroment")
+    .addEventListener("input", function () {
+      clearTimeout(timeoutEnviroment); // cancel previous pending call
+
+      timeoutEnviroment = setTimeout(() => {
+        verifyEnviroment();
+      }, 500);
+    });
+
+  document.getElementsByName("formIndexTemperature").forEach((element) =>
+    element.addEventListener("change", function () {
+      clearTimeout(timeoutTemperature); // cancel previous pending call
+
+      timeoutTemperature = setTimeout(() => {
+        verifyTemperature();
+      }, 500);
+    }),
+  );
+
+  document
+    .getElementById("formIndexDescription")
+    .addEventListener("input", function () {
+      clearTimeout(timeoutDescription); // cancel previous pending call
+
+      timeoutDescription = setTimeout(() => {
+        verifyDescription();
+      }, 500);
+    });
+}
+
+addListeners();
+
+function verifyName() {
+  const name = document.getElementById("formIndexName").value.toString();
+
+  if (name === "") errors.name = "El nombre es obligatorio!";
+  else if (name[0] !== name[0].toUpperCase())
+    errors.name = "La primera letra del nombre tiene que estar en mayuscula!";
+  else if (name.length < NAME_MIN_LENGTH || name.length > NAME_MAX_LENGTH)
+    errors.name = `El nombre no coincide con la longitud pedida! (Entre ${NAME_MIN_LENGTH} y ${NAME_MAX_LENGTH})`;
+  else delete errors.name;
+
+  if (errors.name)
+    document.getElementById("formIndexNameError").innerHTML = errors.name;
+  else document.getElementById("formIndexNameError").innerHTML = "";
+}
+
+function verifyDifficulty() {
+  const checked = document.querySelector(
+    'input[name="formIndexDifficulty"]:checked',
+  );
+  const difficulty = checked ? parseInt(checked.value) : null;
+
+  if (isNaN(difficulty) || difficulty < 1 || difficulty > 5)
+    errors.difficulty = "La dificultad es obligatoria!";
+  else delete errors.difficulty;
+
+  if (errors.difficulty)
+    document.getElementById("formIndexDifficultyError").innerHTML =
+      errors.difficulty;
+  else document.getElementById("formIndexDifficultyError").innerHTML = "";
+}
+
+function verifyRanks() {
+  const selectedRanks = Array.from(
+    document.querySelectorAll('input[name="formIndexRanks"]:checked'),
+  ).map((input) => parseInt(input.value, 10));
+
+  const ranks = [0, 1, 2].map((rank) => selectedRanks.includes(rank));
+
+  if (!ranks.some(Boolean)) errors.ranks = "Las categorias son obligatorias!";
+  else delete errors.ranks;
+
+  if (errors.ranks)
+    document.getElementById("formIndexRanksError").innerHTML = errors.ranks;
+  else document.getElementById("formIndexRanksError").innerHTML = "";
+}
+
+function verifyEnviroment() {
+  const enviroment = document
+    .getElementById("formIndexEnviroment")
+    .value.toString();
+
+  if (enviroment === "") errors.enviroment = "El entorno es obligatorio!";
+  else if (enviroment.length < 3 || enviroment.length > 250)
+    errors.enviroment = `El entorno no coincide con la longitud pedida! (Entre ${ENV_MIN_LENGTH} y ${ENV_MAX_LENGTH})`;
+  else delete errors.enviroment;
+
+  if (errors.enviroment)
+    document.getElementById("formIndexEnviromentError").innerHTML =
+      errors.enviroment;
+  else document.getElementById("formIndexEnviromentError").innerHTML = "";
+}
+
+function verifyTemperature() {
+  const checked = document.querySelector(
+    'input[name="formIndexTemperature"]:checked',
+  );
+  const temperature = checked ? parseInt(checked.value) : null;
+
+  if (isNaN(temperature) || temperature < 0 || temperature > 2)
+    errors.temperature = "La temperatura es obligatoria";
+  else delete errors.temperature;
+
+  if (errors.temperature)
+    document.getElementById("formIndexTemperatureError").innerHTML =
+      errors.temperature;
+  else document.getElementById("formIndexTemperatureError").innerHTML = "";
+}
+
+function verifyDescription() {
+  const description = document
+    .getElementById("formIndexDescription")
+    .value.toString();
+
+  if (description === "") errors.description = "La descripcion es obligatoria";
+  else if (description.length < 3 || description.length > 600)
+    errors.description = `La descripcion no coincide con la longitud pedida! (Entre ${DESC_MIN_LENGTH} y ${DESC_MAX_LENGTH})`;
+  else delete errors.description;
+
+  if (errors.description)
+    document.getElementById("formIndexDescriptionError").innerHTML =
+      errors.description;
+  else document.getElementById("formIndexDescriptionError").innerHTML = "";
+}
+
+async function verifyZoneValuesInServer(formData) {
+  const response = await fetch(`/verifyZone`, {
+    method: "POST",
+    body: formData,
+  });
+
+  let { errors, errorFlag, zoneId } = await response.json();
+
+  return { errors: errors, errorFlag: errorFlag, zoneId: zoneId };
+}
+
+function showErrors(errorsVar) {
+  if (errorsVar.name)
+    document.getElementById("formIndexNameError").innerHTML = errorsVar.name;
+  else document.getElementById("formIndexNameError").innerHTML = "";
+
+  if (errorsVar.difficulty)
+    document.getElementById("formIndexDifficultyError").innerHTML =
+      errorsVar.difficulty;
+  else document.getElementById("formIndexDifficultyError").innerHTML = "";
+
+  if (errorsVar.image)
+    document.getElementById("formIndexImageError").innerHTML = errorsVar.image;
+  else document.getElementById("formIndexImageError").innerHTML = "";
+
+  if (errorsVar.ranks)
+    document.getElementById("formIndexRanksError").innerHTML = errorsVar.ranks;
+  else document.getElementById("formIndexRanksError").innerHTML = "";
+
+  if (errorsVar.enviroment)
+    document.getElementById("formIndexEnviromentError").innerHTML =
+      errorsVar.enviroment;
+  else document.getElementById("formIndexEnviromentError").innerHTML = "";
+
+  if (errorsVar.temperature)
+    document.getElementById("formIndexTemperatureError").innerHTML =
+      errorsVar.temperature;
+  else document.getElementById("formIndexTemperatureError").innerHTML = "";
+
+  if (errorsVar.description)
+    document.getElementById("formIndexDescriptionError").innerHTML =
+      errorsVar.description;
+  else document.getElementById("formIndexDescriptionError").innerHTML = "";
+}
+
 async function submitZone(event) {
   event.preventDefault();
 
-  const form = event.target;
-  const zoneFormData = new FormData(form);
-  const errorBox = document.getElementById("formError");
   const loadingBox = document.getElementById("loadingBox");
   const formZone = document.getElementById("zoneForm");
-  // Status "sending": spinner and submit button are disabled to avoid sending
-  //  multiple petitions to the DB
-  errorBox.style.display = "none";
-  loadingBox.style.display = "block"; //show Spinner
-  formZone.style.display = "none"; //Hide Form
+
+  let zoneFormData = new FormData(event.target);
+
+  function displaySpinner() {
+    loadingBox.style.display = "block"; //show Spinner
+    formZone.style.display = "none"; //Hide Form
+  }
+
+  function hideSpinner() {
+    loadingBox.style.display = "none";
+    formZone.style.display = "block";
+  }
+
+  displaySpinner();
 
   try {
-    //
-    ///     Error management on client are still missing
-    //
-    let response = await fetch(form.action, {
-      method: "POST",
-      body: zoneFormData,
-    });
-    //to this point new Zone is created, now we redirect the User
-    const result = await response.json().catch(() => ({}));
+    setTimeout(async () => {
+      let { errors, errorFlag, zoneId } =
+        await verifyZoneValuesInServer(zoneFormData);
 
-    if (!response.ok) {
-      throw new Error(
-        result.error || `Error del servidor (${response.status})`,
-      );
-    }
-    // Success: redirect to the New Zone Details Page
-    window.location.replace(`/details?id=${result._id}`);
+      if (errorFlag) {
+        let alertMessage = "Hay errores en el formulario, compruebelos!\n";
+
+        for (const property in errors) {
+          console.log(property);
+          if (property == "others")
+            alertMessage += "Errores que no son del formulario: ";
+          alertMessage += `${errors[property]}\n`;
+        }
+
+        alert(alertMessage);
+        showErrors(errors);
+      } else {
+        alert("No ha habido ningun error!");
+        window.location.replace(`/details?id=${zoneId}`);
+        // Success: redirect to the New Zone Details Page
+      }
+
+      hideSpinner();
+    }, 600);
   } catch (error) {
-    errorBox.textContent = error.message;
-    errorBox.style.display = "block";
-    loadingBox.style.display = "none"; //hide Spinner
-    formZone.style.display = "block"; //show Form
+    console.log(error);
   }
 }
-
-function previewImage() {
-  const input = document.getElementById("formIndexImage"); //users uploadImage
-  const previewCard = document.getElementById("imagePreview"); //container of the image to preview
-  const previewImg = document.getElementById("imagePreviewImg"); //the img tag to insert the image to preview
-  const oldImageBox = document.getElementById("oldImageBox"); //case were an edit is happening
-  //no image uploaded OR user deletes the image uploaded then nothing to SHOW
-  if (!input || !previewCard || !previewImg) return;
-
-  let currentUrl = null;
-
-  function clearPreview() {
-    if (currentUrl) {
-      //delete the URL therefore the image from the preview
-      URL.revokeObjectURL(currentUrl);
-      currentUrl = null;
-    }
-    previewImg.removeAttribute("src");
-    previewCard.style.display = "none";
-    if (oldImageBox) oldImageBox.style.display = "block"; // vuelve la foto original
-  }
-
-  input.addEventListener("change", () => {
-    //take the uploaded File
-    const file = input.files[0];
-    //console.log(file);
-    //console.log(currentUrl);
-    //its not an image then we delete the URL from the preview BOX
-    if (!file || !file.type.startsWith("image/")) {
-      clearPreview();
-      return;
-    }
-
-    if (currentUrl) URL.revokeObjectURL(currentUrl);
-
-    //need to create an URL so we can view the users uploaded img
-    currentUrl = URL.createObjectURL(file); //
-    //console.log(currentUrl)
-
-    previewImg.src = currentUrl; //insert the url in the src of the preview input
-    //show the image and the Text on the html
-    previewCard.style.display = "block";
-    //
-    if (oldImageBox) oldImageBox.style.display = "none"; // la nueva sustituye a la vieja
-  });
-}
-
-function deleteImage() {
-  const input = document.getElementById("formIndexImage");
-  if (!input) return;
-  input.value = "";
-  input.dispatchEvent(new Event("change")); //trigger the eventListener Manually so it clears the preview
-}
-
-document.addEventListener("DOMContentLoaded", previewImage);

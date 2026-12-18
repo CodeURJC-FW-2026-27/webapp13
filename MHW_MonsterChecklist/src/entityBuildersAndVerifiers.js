@@ -1,7 +1,16 @@
 import * as database from "./database.js";
 
+const NAME_MIN_LENGTH = 3;
+const NAME_MAX_LENGTH = 100;
+
+const ENV_MIN_LENGTH = 3;
+const ENV_MAX_LENGTH = 100;
+
+const DESC_MIN_LENGTH = 3;
+const DESC_MAX_LENGTH = 100;
+
 //function to build a new Zone object from the form data (can use to update or create a new Zone)
-export function buildZone(req, newImage) {
+export function buildZone(req, image) {
   const name = req.body.formIndexName.toString();
   const difficulty = parseInt(req.body.formIndexDifficulty);
 
@@ -17,7 +26,7 @@ export function buildZone(req, newImage) {
     name: name,
     difficulty: difficulty,
     ranks: ranks,
-    image: newImage,
+    image: image,
     enviroment: enviroment,
     temperature: temperature,
     description: description,
@@ -59,15 +68,19 @@ export function buildMonster(req, newImage) {
 }
 
 //Verify if the Zone Values are correct, returns an error message to display or an empty string if everything is correct
-export async function verifyZoneValues(zone, oldName) {
-  if (zone.name === "") return "El nombre es obligatorio!";
-  if (zone.name[0] !== zone.name[0].toUpperCase())
-    return "La primera letra del nombre tiene que estar en mayuscula!";
+export async function verifyZoneValues(zone, oldName = "") {
+  let errors = {};
 
-  if (zone.name.length < 3 || zone.name.length > 100)
-    return "El nombre no coincide con la longitud pedida!";
+  if (zone.name === "") errors.name = "El nombre es obligatorio!";
+  else if (zone.name[0] !== zone.name[0].toUpperCase())
+    errors.name = "La primera letra del nombre tiene que estar en mayuscula!";
+  else if (
+    zone.name.length < NAME_MIN_LENGTH ||
+    zone.name.length > NAME_MAX_LENGTH
+  )
+    errors.name = `El nombre no coincide con la longitud pedida! (Entre ${NAME_MIN_LENGTH} y ${NAME_MAX_LENGTH})`;
 
-  //Verify if the name is unique in the database
+
   const currentNames = await database.getZoneNames();
 
   if (
@@ -75,23 +88,31 @@ export async function verifyZoneValues(zone, oldName) {
     currentNames.includes(zone.name) &&
     zone.name !== oldName
   ) {
-    return "El nombre tiene que ser unico!";
+    errors.name = "El nombre tiene que ser unico!";
   }
 
-  if (!zone.difficulty || zone.difficulty < 1 || zone.difficulty > 5)
-    return "La dificultad es obligatoria!";
-  if (!zone.image) return "La imagen es obligatoria!";
-  if (!zone.ranks.some(Boolean)) return "Las categorias son obligatorias!";
-  if (zone.enviroment === "") return "El entorno es obligatorio!";
-  if (zone.enviroment.length < 3 || zone.enviroment.length > 250)
-    return "El entorno no coincide con la longitud pedida!";
-  if (zone.temperature < 0 || zone.temperature > 2)
-    return "La temperatura es obligatoria";
-  if (zone.description === "") return "La descripcion es obligatoria";
-  if (zone.description.length < 3 || zone.description.length > 600)
-    return "La descripcion no coincide con la longitud pedida!";
+  if (isNaN(zone.difficulty) || zone.difficulty < 1 || zone.difficulty > 5)
+    errors.difficulty = "La dificultad es obligatoria!";
 
-  return "";
+  if (!zone.image) errors.image = "La imagen es obligatoria!";
+
+  if (!zone.ranks.some(Boolean))
+    errors.ranks = "Las categorias son obligatorias!";
+
+  if (zone.enviroment === "") errors.enviroment = "El entorno es obligatorio!";
+  else if (zone.enviroment.length < 3 || zone.enviroment.length > 250)
+    errors.enviroment = `El entorno no coincide con la longitud pedida! (Entre ${ENV_MIN_LENGTH} y ${ENV_MAX_LENGTH})`;
+
+  if (isNaN(zone.temperature) || zone.temperature < 0 || zone.temperature > 2)
+    errors.temperature = "La temperatura es obligatoria";
+
+  if (zone.description === "")
+    errors.description = "La descripcion es obligatoria";
+  else if (zone.description.length < 3 || zone.description.length > 600)
+    errors.description = `La descripcion no coincide con la longitud pedida! (Entre ${DESC_MIN_LENGTH} y ${DESC_MAX_LENGTH})`;
+
+  return {errors:errors, errorFlag : Object.keys(errors).length != 0};
+  //Object.keys(errors).length is basically to check if errors has any variables (in this case, to see if there's an error)
 }
 
 //Verify if the Monster Values are correct, returns an error message to display or an empty string if everything is correct

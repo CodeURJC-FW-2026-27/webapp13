@@ -1,4 +1,14 @@
-import { difficultyMap,rankMap,effectsMap,elementsMap,resistancesMap,speciesMap,temperatureMap,weaknessesMap } from "./defaultVariables.js";
+import {
+  difficultyMap,
+  effectsMap,
+  elementsMap,
+  rankMap,
+  resistancesMap,
+  speciesMap,
+  temperatureMap,
+  weaknessesMap,
+} from "./defaultVariables.js";
+
 //function to render the zone form in edit mode or new mode depending if the zone parameter is null (it's a default parameter)
 export function renderZoneForm(res, zone = null) {
   const isEdit = zone !== null; // verify and connvert zone to chech if its null (==)
@@ -10,10 +20,8 @@ export function renderZoneForm(res, zone = null) {
 
     isEdit, // if it's a new zone or it's to edit a zone
     zone, // when it's a new zone, this is null: {{zone.name}} doesn't return anything
-    formAction: isEdit ? `/updateZone?id=${zone._id}` : `/newZone`, // true/false
     submitLabel: isEdit ? "Actualizar" : "Guardar",
     cancelLink: isEdit ? `/details?id=${zone._id}` : "/",
-    imageRequired: !isEdit, // if we are editing the zone, we can reuse the image, so the image is not required
 
     difficultyOptions: makeRadioSelector(
       difficultyMap,
@@ -97,12 +105,29 @@ export function makeMultiOptions(choices, currentValue) {
   }));
 }
 
-export function addEditOptionsToMonster(res,zone, arrayMonsters){
-  if (arrayMonsters!==null){
-    for (const monster of arrayMonsters){
-           
-    }
-  }
-  return arrayMonsters;
-
+export function addEditOptionsToMonster(arrayMonsters){
+  return (arrayMonsters ?? []).map((monster)=>{
+    const id= monster._id.toString();
+    
+    //A cada Objeto de Montruo le añado las siguientes funciones para que con Mustache 
+    // se rellene el formulario de edicion de cada uno de los monstruos
+    return Object.assign({},monster,{
+      editDifficultyOptions: makeRadioSelector(
+        difficultyMap,
+        (value) => monster.difficulty === value,
+        `editDifficulty-${id}-`,
+      ),
+      editRankOptions: makeRadioSelector(
+        rankMap,
+        (value) => monster.ranks?.[value] === true,
+        `editRank-${id}-`,
+      ),
+      editSpeciesOptions: makeMultiOptions(speciesMap, monster.species),
+      editElementOptions: makeMultiOptions(elementsMap, monster.elements?.[0]),
+      editEffectOptions: makeMultiOptions(effectsMap, monster.effects?.[0]),
+      editWeaknessOptions: makeMultiOptions(weaknessesMap, monster.weaknesses?.[0]),
+      editResistanceOptions: makeMultiOptions(resistancesMap, monster.resistances?.[0]),
+    })
+})
 }
+

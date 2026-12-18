@@ -28,12 +28,15 @@ import {
   renderZoneForm,
   makeMultiOptions,
   makeRadioSelector,
+  addEditOptionsToMonster,
 } from "./renderers.js";
 
 const router = express.Router();
 export default router;
 
 const upload = multer({ dest: "uploads/" });
+
+const DEFAULT_IMAGE = "DEFAULT_IMAGE.gif";
 
 //
 //
@@ -56,6 +59,8 @@ router.get("/", async (req, res) => {
     getTemperature,
   });
 });
+
+// /load more zones
 router.get("/loadMoreZones", async (req, res) => {
   const index = parseInt(req.query.index);
   const limit = parseInt(req.query.limit);
@@ -96,7 +101,7 @@ router.get("/details", async (req, res) => {
       id: id,
       headerTitle: zone.name,
       zone: zone,
-      monsters: zone.monsters,
+      monsters: addEditOptionsToMonster(zone.monsters),
       getRanks,
       getDifficulty,
       getTemperature,
@@ -156,23 +161,6 @@ router.get("/updateZoneForm", async (req, res) => {
   renderZoneForm(res, zone);
 });
 
-// /newZone - saves new zone to database
-router.post("/newZone", upload.single("formIndexImage"), async (req, res) => {
-  const newZone = buildZone(req, req?.file?.filename); // the file could not exist, so we first check for that
-  newZone.monsters = [];
-  const errorMessage = await verifyZoneValues(newZone);
-
-  if (errorMessage === "") {
-    await database.addZone(newZone);
-
-    //we need the zone id to redirect to its details page
-    res.json({ _id: newZone._id });
-  } else {
-    //Error not contorlled on the client side
-    return res.status(400).json({ error: errorMessage });
-  }
-});
-
 // /deleteZone
 router.get("/deleteZone", async (req, res) => {
   const zoneId = req.query.id;
@@ -191,6 +179,59 @@ router.get("/deleteZone", async (req, res) => {
     });
   }
 });
+
+router.post(
+  "/verifyZone",
+  upload.single("formIndexImageInput"),
+  async (req, res) => {
+    let image = req?.file?.filename ? req.file.filename : DEFAULT_IMAGE;
+
+    let zone = buildZone(req, image);
+    let { errors, errorFlag } = await verifyZoneValues(
+      zone,
+      req.body.formIndexOldName,
+    );
+
+    if (errorFlag) {
+      //we got an error
+      res.json({ errors: errors, errorFlag: errorFlag });
+    } else {
+      let zoneId = req.body.formIndexZoneId;
+
+      if (zoneId != "") // we got an id from a zone to update
+      {
+        let DBZone = await database.getZone(zoneId);
+
+        if (DBZone === null) {
+          //the provided zone doesn't exist
+          errorFlag = true;
+          errors.others = "La zona NO existe";
+          res.json({ errors: errors, errorFlag: errorFlag, zoneId: zoneId });
+
+        } else {
+          zone.monsters = structuredClone(DBZone.monsters); // DEEP cloning of the monsters (eso es de POO :) )
+
+          if (zone.monsters) {
+            for (let monster of zone.monsters) {
+              //change the habitat name
+              monster.habitat = zone.name;
+            }
+          }
+
+          if (!req?.file?.filename) zone.image = req.body.formIndexOldImage;
+
+          await database.updateZone(zoneId, zone);
+
+          res.json({ errors: errors, errorFlag: errorFlag, zoneId: zoneId });
+        }
+      } else {
+        await database.addZone(zone);
+
+        res.json({ errors: errors, errorFlag: errorFlag, zoneId: zone._id });
+      }
+    }
+  },
+);
 
 // /deleteMonster
 router.get("/deleteMonster", async (req, res) => {
@@ -228,7 +269,7 @@ router.get("/deleteMonster", async (req, res) => {
       //update the array of Monsters in DB
       await database.deleteMonster(zoneId, arrayMonsters);
 
-      res.json({monstersArray:arrayMonsters,succes:true,monsterId})
+      res.json({ monstersArray: arrayMonsters, succes: true, monsterId });
     }
   }
 });
@@ -279,26 +320,36 @@ router.post(
     let zone = await database.getZone(zoneId);
     let zoneName = zone.name;
 
-
     let monster = buildMonster(req, req?.file?.filename);
     monster.habitat = zoneName;
-
 
     let errorMessage = await verifyMonsterValues(monster, zoneId);
 
     if (errorMessage === "") {
       await database.addMonster(zoneId, monster);
-      zone=await database.getZone(zoneId);
+      //renderizo una plantilla html
+      res.render(
+        "monsterCards.html",
+        {
+        zone: { _id: zoneId }, //each monster needs their zone id to do actions
+        monsters: addEditOptionsToMonster([monster]),
+        getRanks,
+        getDifficulty,
+        getMinSize,
+        getMaxSize,
+      },
+      //añadir este tercer parametro evita que se recarge la ventana para "cargar" la plantilla
+      // y convierte "monsterCards.html" en un String ya rellenado con Mustache
+      // html = "monsterCards.html"
+      (error, html) => {
+        if (error) return res.status(500).json({ error: "No se pudo generar la card" });
+        res.json({ html: html.trim(), count: (zone.monsters?.length ?? 0) + 1 });
 
-      res.json({newMonster:monster,arrayMonsters:zone.monsters});
+      },
+      )
       //
     } else {
-      res.render("generalReturn.html", {
-        headerTitle: "Error",
-        message: `Error : ${errorMessage}`,
-        destinationLink: `./details?id=${zoneId}`,
-        destination: "Zona",
-      });
+      return res.status(400).json({ error: errorMessage });
     }
   },
 );
@@ -329,7 +380,21 @@ router.post(
     if (errorMessage === "") {
       await database.updateMonster(zoneId, monsterId, newMonster);
 
-      res.json({monster:newMonster})
+      res.render(
+      "monsterCards.html",
+      {
+        zone: { _id: zoneId }, // monsterCard solo usa zone._id
+        monsters: addEditOptionsToMonster([newMonster]),
+        getRanks,
+        getDifficulty,
+        getMinSize,
+        getMaxSize,
+      },
+      (error, html) => {
+        if (error) return res.status(500).json({ error: "No se pudo generar la card" });
+        res.json({ html: html.trim() });
+      },
+    );
       //
     } else {
       res.render("generalReturn.html", {
@@ -338,45 +403,6 @@ router.post(
         destinationLink: "/details?id=" + zoneId,
         destination: "Zona",
       });
-    }
-  },
-);
-
-// /updateZone
-router.post(
-  "/updateZone",
-  upload.single("formIndexImage"),
-  async (req, res) => {
-    const zoneId = req.query.id;
-    let zone = await database.getZone(zoneId);
-
-    if (zone === null) {
-      res.status(404).json({ error: "La zona NO existe", status: 404 });
-    } else {
-      //filling the inputs
-      let oldImage = zone.image;
-
-      if (req?.file?.filename) oldImage = req?.file?.filename;
-
-      let newZone = buildZone(req, oldImage);
-
-      let errorMessage = await verifyZoneValues(newZone, zone.name);
-
-      if (errorMessage === "") {
-        newZone.monsters = [];
-        //if the Zone has monsters init we copy them into the new Zone monsters array else it´ll be an empty array
-        if (zone.monsters.length !== 0) {
-          for (let monster of zone.monsters) {
-            monster.habitat = newZone.name;
-            newZone.monsters.push(monster);
-          }
-        }
-        await database.updateZone(zoneId, newZone);
-        //Redireccion a details desde cliente
-        res.json({ _id: zoneId });
-      } else {
-        res.status(400).json({ error: "La zona NO existe", status: 404 });
-      }
     }
   },
 );
@@ -420,6 +446,7 @@ router.get("/search", async (req, res) => {
   });
 });
 
+// /filter
 router.get("/filter/:filter", async (req, res) => {
   const filter = req.params.filter.toString();
 
@@ -462,7 +489,6 @@ router.get("/filter/:filter", async (req, res) => {
 
       headerTitle = `Dificultad: ${"⭐".repeat(difficulty)}`;
 
-      console.log(difficulty, filter, zones, headerTitle);
       break;
     case "rank":
       let rank = req.query.rank;
@@ -490,14 +516,3 @@ router.get("/filter/:filter", async (req, res) => {
     getTemperature,
   });
 });
-
-router.get("/editThisMonster",async(req,res)=>{
-  const monsterId= req.query.monsterId;
-  const zoneId=req.query.zoneId;
-
-  //Get the monsters INFO from DB and return it to insert in HTML
-  const monster = await database.getMonster(zoneId,monsterId)
-  if (monster!==null){    
-    res.json(monster);
-  }
-})
