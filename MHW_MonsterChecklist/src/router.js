@@ -188,6 +188,7 @@ router.get("/deleteZone", async (req, res) => {
   }
 });
 
+// /verifyZone
 router.post(
   "/verifyZone",
   upload.single("formIndexImageInput"),
@@ -236,8 +237,15 @@ router.post(
         }
       }
     } else {
-      if (errorFlag) {
-        res.json({ errors: errors, errorFlag: errorFlag, zoneId: zoneId });
+      let { errorName, errorFlagName } = await verifyZoneUniqueName(zone.name);
+
+      if (errorFlagName) {
+        errors.name = errorName;
+        errorFlag = true;
+      }
+
+      if (errorFlag || errorFlagName) {
+        res.json({ errors: errors, errorFlag: errorFlag });
       } else {
         await database.addZone(zone);
 
