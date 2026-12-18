@@ -21,6 +21,7 @@ import {
   buildZone,
   verifyMonsterValues,
   verifyZoneValues,
+  verifyZoneUniqueName,
 } from "./entityBuildersAndVerifiers.js";
 
 import {
@@ -192,29 +193,31 @@ router.post(
   upload.single("formIndexImageInput"),
   async (req, res) => {
     let image = req?.file?.filename ? req.file.filename : DEFAULT_IMAGE;
-
     let zone = buildZone(req, image);
-    let { errors, errorFlag } = await verifyZoneValues(
-      zone,
-      req.body.formIndexOldName,
-    );
+    let zoneId = req.body.formIndexZoneId;
 
-    if (errorFlag) {
-      //we got an error
-      res.json({ errors: errors, errorFlag: errorFlag });
-    } else {
-      let zoneId = req.body.formIndexZoneId;
+    let { errors, errorFlag } = verifyZoneValues(zone);
 
-      if (zoneId != "") // we got an id from a zone to update
-      {
-        let DBZone = await database.getZone(zoneId);
+    if (zoneId != "") // we got an id from a zone to update
+    {
+      let DBZone = await database.getZone(zoneId);
 
-        if (DBZone === null) {
-          //the provided zone doesn't exist
-          errorFlag = true;
-          errors.others = "La zona NO existe";
-          res.json({ errors: errors, errorFlag: errorFlag, zoneId: zoneId });
+      if (DBZone === null) {
+        //the provided zone doesn't exist
+        errorFlag = true;
+        errors.others = "La zona NO existe";
+        res.json({ errors: errors, errorFlag: errorFlag, zoneId: zoneId });
+      } else {
+        let { errorName, errorFlagName } = await verifyZoneUniqueName(
+          zone.name,
+          DBZone.name,
+        );
 
+        if (errorFlagName) errors.name = errorName;
+
+        if (errorFlagName || errorFlag) {
+          //we got an error
+          res.json({ errors: errors, errorFlag: true, zoneId: zoneId });
         } else {
           zone.monsters = structuredClone(DBZone.monsters); // DEEP cloning of the monsters (eso es de POO :) )
 
@@ -231,6 +234,10 @@ router.post(
 
           res.json({ errors: errors, errorFlag: errorFlag, zoneId: zoneId });
         }
+      }
+    } else {
+      if (errorFlag) {
+        res.json({ errors: errors, errorFlag: errorFlag, zoneId: zoneId });
       } else {
         await database.addZone(zone);
 
