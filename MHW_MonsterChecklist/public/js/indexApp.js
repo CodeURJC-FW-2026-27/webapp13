@@ -47,12 +47,6 @@ function getTemperature(zone) {
 
 document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("scroll", () => {
-    let infiniteScrollFlag = document
-      .getElementById("zonesDiv")
-      .getAttribute("data-infinite-scroll");
-    //if the infiniteScrollFlag is true then loadMoreZones function will trigger
-    // if not we are at a filter or search page so no function is triggered
-    if (infiniteScrollFlag !== "true") return;
 
     //checks everytime the position of the Vertical Scroll bar
     const isBottom =

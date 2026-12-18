@@ -39,3 +39,12 @@ export function getTemperature() {
 
   return s;
 }
+
+export function getMinSize(){
+  if (this.minSize) return this.minSize.toString();
+        else return "N/A";
+}
+export function getMaxSize() {
+        if (this.maxSize) return this.maxSize.toString();
+        else return "N/A";
+}

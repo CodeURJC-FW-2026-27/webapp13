@@ -14,7 +14,7 @@ import {
   weaknessesMap,
 } from "./defaultVariables.js";
 
-import { getRanks, getDifficulty, getTemperature } from "./variableGetters.js";
+import { getRanks, getDifficulty, getTemperature,getMaxSize,getMinSize } from "./variableGetters.js";
 
 import {
   buildMonster,
@@ -51,8 +51,6 @@ router.get("/", async (req, res) => {
   res.render("index.html", {
     headerTitle: "Bestiario Monster Hunter",
     zones,
-    //Activates the infinite scroll ONLY in the index page.
-    infiniteScroll: true,
     getDifficulty,
     getRanks,
     getTemperature,
@@ -103,14 +101,8 @@ router.get("/details", async (req, res) => {
       getDifficulty,
       getTemperature,
 
-      getMinSize: function () {
-        if (this.minSize) return this.minSize.toString();
-        else return "N/A";
-      },
-      getMaxSize: function () {
-        if (this.maxSize) return this.maxSize.toString();
-        else return "N/A";
-      },
+      getMinSize,
+      getMaxSize,
 
       formAction: `/newMonster?id=${zone._id}`,
       submitLabel: "Crear",
@@ -123,7 +115,7 @@ router.get("/details", async (req, res) => {
         "formIndexDifficultyButton",
       ), // we pass an arrow function that always returns false because we don't want any option to be selected by default
       rankOptions: makeRadioSelector(
-        difficultyMap,
+        rankMap,
         () => false,
         "formIndexRank",
       ),
@@ -337,12 +329,7 @@ router.post(
     if (errorMessage === "") {
       await database.updateMonster(zoneId, monsterId, newMonster);
 
-      res.render("generalReturn.html", {
-        headerTitle: "Todo correcto!",
-        message: `El monstruo ${newMonster.name} se ha actualizado correctamente`,
-        destinationLink: "/details?id=" + zoneId,
-        destination: "Zona",
-      });
+      res.json({monster:newMonster})
       //
     } else {
       res.render("generalReturn.html", {
@@ -501,6 +488,16 @@ router.get("/filter/:filter", async (req, res) => {
     getRanks,
     getDifficulty,
     getTemperature,
-    infiniteScroll: false,
   });
 });
+
+router.get("/editThisMonster",async(req,res)=>{
+  const monsterId= req.query.monsterId;
+  const zoneId=req.query.zoneId;
+
+  //Get the monsters INFO from DB and return it to insert in HTML
+  const monster = await database.getMonster(zoneId,monsterId)
+  if (monster!==null){    
+    res.json(monster);
+  }
+})

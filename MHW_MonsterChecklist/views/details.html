@@ -14,6 +14,7 @@
     <link href="/css/styles.css" rel="stylesheet" />
     <link href="/css/form.css" rel="stylesheet" />
     <script src="/js/detailsApp.js"></script> 
+    <script src="https://unpkg.com"></script>
   </head>
   <body>
     <div class="container-fluid mainContainer px-0">
@@ -86,68 +87,7 @@
           <!-- Creatures-->
 
           {{#monsters}}
-          <div class="card">
-            <img
-              class="card-img-top"
-              src="/image?filename={{image}}"
-              alt="..."
-            />
-            <!-- PONER IMAGER-->
-            <div class="card-body">
-              <h2 class="card-title h4">{{name}}</h2>
-              <table class="table">
-                <tbody>
-                  <tr>
-                    <td>Dificultad</td>
-                    <td>{{getDifficulty}}</td>
-                  </tr>
-                  <tr>
-                    <td>Categorias</td>
-
-                    <td>{{getRanks}}</td>
-                  </tr>
-                  <tr>
-                    <td>Especie</td>
-                    <td>{{species}}</td>
-                  </tr>
-                  <tr>
-                    <td>Elemento</td>
-                    <td>{{#elements}} {{elements}} {{/elements}}</td>
-                  </tr>
-                  <tr>
-                    <td>Efectos inflingidos</td>
-                    <td>{{effects}}</td>
-                  </tr>
-                  <tr>
-                    <td>Debilidad</td>
-                    <td>{{#weaknesses}} {{weaknesses}} {{/weaknesses}}</td>
-                  </tr>
-                  <tr>
-                    <td>Resistencia</td>
-                    <td>{{#resistances}} {{resistances}} {{/resistances}}</td>
-                  </tr>
-                  <tr>
-                    <td>Habitat</td>
-                    <td>{{habitat}}</td>
-                  </tr>
-                  <tr>
-                    <td>Tamaño(en cm)</td>
-                    <td>{{getMinSize}} - {{getMaxSize}}</td>
-                  </tr>
-                </tbody>
-              </table>
-              <p class="card-text">{{information}}</p>
-              <button class="btn btn-primary deleteMonsterButton" onclick="deleteMonster(this)"
-                data-idZone="{{zone._id}}" data-idMonster="{{_id}}" data-nameMonster="{{name}}"
-                >Borrar</button
-              >
-              <button
-                class="btn btn-primary"
-                href="/formMonster?zoneId={{zone._id}}&monsterId={{_id}}"
-                >Editar</button
-              >
-            </div>
-          </div>
+            {{>monsterCard}}
           {{/monsters}} 
           {{^monsters}}
             <p>No monsters found.</p>

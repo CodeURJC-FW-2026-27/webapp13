@@ -1,3 +1,4 @@
+import { difficultyMap,rankMap,effectsMap,elementsMap,resistancesMap,speciesMap,temperatureMap,weaknessesMap } from "./defaultVariables.js";
 //function to render the zone form in edit mode or new mode depending if the zone parameter is null (it's a default parameter)
 export function renderZoneForm(res, zone = null) {
   const isEdit = zone !== null; // verify and connvert zone to chech if its null (==)
@@ -94,4 +95,14 @@ export function makeMultiOptions(choices, currentValue) {
     label,
     selected: value === currentValue,
   }));
+}
+
+export function addEditOptionsToMonster(res,zone, arrayMonsters){
+  if (arrayMonsters!==null){
+    for (const monster of arrayMonsters){
+           
+    }
+  }
+  return arrayMonsters;
+
 }
