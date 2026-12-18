@@ -58,6 +58,7 @@ function displayImages(file) {
   if (!file) return;
   if (file.type.startsWith("image/")) {
     URL.revokeObjectURL(previewImg.src);
+
     previewImg.src = URL.createObjectURL(file);
     previewImg.alt = file.name;
     previewImg.style.display = "block";

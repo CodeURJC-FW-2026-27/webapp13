@@ -252,7 +252,6 @@ async function submitZone(event) {
         let alertMessage = "Hay errores en el formulario, compruebelos!\n";
 
         for (const property in errors) {
-          console.log(property);
           if (property == "others")
             alertMessage += "Errores que no son del formulario: ";
           alertMessage += `${errors[property]}\n`;

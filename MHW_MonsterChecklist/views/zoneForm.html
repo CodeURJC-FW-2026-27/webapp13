@@ -21,7 +21,7 @@
       <div class="row">
         <div class="col-md-8">
           <!-- formAction, submitLabel y cancelLink los decide el router (crear o editar) -->
-          <form id="formZoneId" onsubmit="submitZone(event)">
+          <form id="formZoneId" onsubmit="submitZone(event)" enctype="multipart/form-data">
             <!-- Name -->
             <div class="form-group formDiv">
               <label for="formIndexName">Name</label>
@@ -112,7 +112,6 @@
             </div>
 
             <input type="hidden" name="formIndexOldImage" value="{{ zone.image }}" />
-            <input type="hidden" name="formIndexOldName" value="{{ zone.name }}" />
             <input type="hidden" name="formIndexZoneId" value="{{ zone._id }}" />
           </form>
         </div>

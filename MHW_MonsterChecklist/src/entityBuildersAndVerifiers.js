@@ -68,7 +68,7 @@ export function buildMonster(req, newImage) {
 }
 
 //Verify if the Zone Values are correct, returns an error message to display or an empty string if everything is correct
-export async function verifyZoneValues(zone, oldName = "") {
+export function verifyZoneValues(zone) {
   let errors = {};
 
   if (zone.name === "") errors.name = "El nombre es obligatorio!";
@@ -79,17 +79,6 @@ export async function verifyZoneValues(zone, oldName = "") {
     zone.name.length > NAME_MAX_LENGTH
   )
     errors.name = `El nombre no coincide con la longitud pedida! (Entre ${NAME_MIN_LENGTH} y ${NAME_MAX_LENGTH})`;
-
-
-  const currentNames = await database.getZoneNames();
-
-  if (
-    currentNames &&
-    currentNames.includes(zone.name) &&
-    zone.name !== oldName
-  ) {
-    errors.name = "El nombre tiene que ser unico!";
-  }
 
   if (isNaN(zone.difficulty) || zone.difficulty < 1 || zone.difficulty > 5)
     errors.difficulty = "La dificultad es obligatoria!";
@@ -111,8 +100,18 @@ export async function verifyZoneValues(zone, oldName = "") {
   else if (zone.description.length < 3 || zone.description.length > 600)
     errors.description = `La descripcion no coincide con la longitud pedida! (Entre ${DESC_MIN_LENGTH} y ${DESC_MAX_LENGTH})`;
 
-  return {errors:errors, errorFlag : Object.keys(errors).length != 0};
+  return { errors: errors, errorFlag: Object.keys(errors).length != 0 };
   //Object.keys(errors).length is basically to check if errors has any variables (in this case, to see if there's an error)
+}
+
+export async function verifyZoneUniqueName(name, oldName = "") {
+  let error = "";
+  const currentNames = await database.getZoneNames();
+
+  if (currentNames && currentNames.includes(name) && name !== oldName) {
+    error = "El nombre tiene que ser unico!";
+  }
+  return { errorName: error, errorFlagName: error !== "" };
 }
 
 //Verify if the Monster Values are correct, returns an error message to display or an empty string if everything is correct
