@@ -7,6 +7,7 @@
       src="/image?filename={{image}}"
       alt="..."
     />
+    <input name="oldImage" id="oldImage" value="{{image}}" type="hidden" />
     <div class="monster-error" style="display:none"></div>
     <div class="card-body">
       <h2 class="card-title h4 display-value" data-field="name">{{name}}</h2>
@@ -160,8 +161,9 @@
           <textarea name="information" class="form-control" required
             minlength="3" maxlength="600">{{information}}</textarea>
         </div>
+
         <button type="button" class="btn btn-primary deleteMonsterButton display-value" 
-        onclick="deleteMonster(this)"
+        onclick="deleteMonsterModal(this)"
         data-idZone="{{zone._id}}" data-idMonster="{{_id}}" data-nameMonster="{{name}}"
         >Borrar</button
         >

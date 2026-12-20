@@ -12,6 +12,8 @@ export const zones = db.collection("Zones"); //Document with the Zones (named "z
 await zones.createIndex({ name: "text" }); //Creates an index (to get the names faster)
 export const UPLOADS_FOLDER = "./uploads"; //Where to save the uploaded data (photos)
 
+//const fs = require("fs/promises"); // para borrar fotos??
+
 // Zone operations
 
 export async function addZone(newZone) {
@@ -51,19 +53,19 @@ export async function getZoneMonsters(zoneId) {
   return monsters ? monsters.monsters : []; // return an empty array if the zone is not found or has no monsters
 }
 
-export async function updateZone(zoneId, updateZone) {
+export async function updateZone(zoneId, updatedZone) {
   return await zones.updateOne(
     { _id: new ObjectId(zoneId) },
     {
       $set: {
-        name: updateZone.name,
-        difficulty: updateZone.difficulty,
-        ranks: updateZone.ranks,
-        image: updateZone.image,
-        enviroment: updateZone.enviroment,
-        temperature: updateZone.temperature,
-        description: updateZone.description,
-        monsters: updateZone.monsters,
+        name: updatedZone.name,
+        difficulty: updatedZone.difficulty,
+        ranks: updateupdatedZoneZone.ranks,
+        image: updatedZone.image,
+        enviroment: updatedZone.enviroment,
+        temperature: updatedZone.temperature,
+        description: updatedZone.description,
+        monsters: updatedZone.monsters,
       },
     },
   );
@@ -94,10 +96,14 @@ export async function addMonster(zoneId, monster) {
   );
 }
 
-export async function deleteMonster(zoneId, updateMonstersArray) {
+export async function deleteMonster(zoneId, monsterId) {
+  let monsters = (await getZone(zoneId)).monsters;
+
+  monsters = monsters.filter((m) => m._id.toString() !== monsterId);
+
   return await zones.updateOne(
     { _id: new ObjectId(zoneId) },
-    { $set: { monsters: updateMonstersArray } },
+    { $set: { monsters: monsters } },
   );
 }
 
@@ -107,7 +113,7 @@ export async function getMonster(zoneId, monsterId) {
     { projection: { "monsters.$": 1 } }, // for the monsters.$   - https://www.mongodb.com/es/docs/manual/reference/operator/projection/positional/
   );
 
-  return monster?.monsters ? monster.monsters[0] : null; // return the first monster if found, otherwise return null
+  return monster?.monsters ? monster.monsters[0] : -1; // return the first monster if found, otherwise return -1
 }
 
 export async function updateMonster(zoneId, monsterId, newMonster) {
@@ -126,23 +132,24 @@ export async function getMonsterNames(zoneId) {
   return names?.monsters ? names.monsters.map((monster) => monster.name) : []; // return the array of monster names if found, otherwise return an empty array
 }
 
+// Hay que ver esto como va
+// async function deleteImage(filePath) {
+//   try {
+//     await fs.unlink(filePath); // e.g., './uploads/photo.png'
+//   } catch (err) {
+//     if (err.code === 'ENOENT') console.log('File not found');
+//     else throw err;
+//   }
+// }
+
 // Pagination and search operations
 
 export async function getZonesPage(page, pageSize) {
-  return await zones
-    .find()
-    .skip(page)
-    .limit(pageSize)
-    .toArray();
+  return await zones.find().skip(page).limit(pageSize).toArray();
 } // get the zones per page
 
 export async function getZonesByScroll(index, limit) {
-  return await zones
-    .find()
-    .sort({_id:1})
-    .skip(index)
-    .limit(limit)
-    .toArray();
+  return await zones.find().sort({ _id: 1 }).skip(index).limit(limit).toArray();
 }
 export async function getZonesCount() {
   return await zones.countDocuments();

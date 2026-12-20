@@ -1,22 +1,22 @@
-import express from 'express';
-import mustacheExpress from 'mustache-express';
-import bodyParser from 'body-parser';
+import express from "express";
+import mustacheExpress from "mustache-express";
+import bodyParser from "body-parser";
 
-import router from './router.js';
-import './load_data.js';
+import router from "./router.js";
+import "./load_data.js";
 
 const app = express();
 
-app.use(express.static('./public'));
+app.use(express.static("./public"));
 
-app.set('view engine', 'html');
-app.engine('html', mustacheExpress(), ".html");
-app.set('views', './views');
+app.set("view engine", "html");
+app.engine("html", mustacheExpress(), ".html");
+app.set("views", "./views");
 
 app.use(bodyParser.urlencoded({ extended: true }));
 
-app.use('/', router);
+app.use("/", router);
 
-app.use(express.json())//required Middleware to interpret JSON
+app.use(express.json()); //required Middleware to interpret JSON
 
-app.listen(3000, () => console.log('Web ready in http://localhost:3000/'));
+app.listen(3000, () => console.log("Web ready in http://localhost:3000/"));

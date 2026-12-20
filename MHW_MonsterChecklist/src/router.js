@@ -14,7 +14,13 @@ import {
   weaknessesMap,
 } from "./defaultVariables.js";
 
-import { getRanks, getDifficulty, getTemperature,getMaxSize,getMinSize } from "./variableGetters.js";
+import {
+  getRanks,
+  getDifficulty,
+  getTemperature,
+  getMaxSize,
+  getMinSize,
+} from "./variableGetters.js";
 
 import {
   buildMonster,
@@ -120,11 +126,7 @@ router.get("/details", async (req, res) => {
         () => false,
         "formIndexDifficultyButton",
       ), // we pass an arrow function that always returns false because we don't want any option to be selected by default
-      rankOptions: makeRadioSelector(
-        rankMap,
-        () => false,
-        "formIndexRank",
-      ),
+      rankOptions: makeRadioSelector(rankMap, () => false, "formIndexRank"),
 
       temperatureOptions: makeRadioSelector(
         temperatureMap,
@@ -164,23 +166,24 @@ router.get("/updateZoneForm", async (req, res) => {
 
 // /deleteZone
 router.get("/deleteZone", async (req, res) => {
-  const zoneId = req.query.id;
-
+  const zoneId = req.query.zoneId;
   const zone = await database.getZone(zoneId);
 
+  console.log(zone);
+
+  let errors = "";
+
   if (zone === null) {
-    res.render("index");
+    errors = "La zona no existe!";
+    res.json({ errors: errors, errorFlag: true });
   } else {
     await database.deleteZone(zoneId);
-    res.render("generalReturn.html", {
-      headerTitle: "Todo correcto!",
-      message: `La zona ${zone.name} ha sido eliminada correctamente!`,
-      destinationLink: "/",
-      destination: "Home",
-    });
+
+    res.json({ errors: errors, errorFlag: false });
   }
 });
 
+// A ver si se puede simplificar un poco el codigo
 // /verifyZone
 router.post(
   "/verifyZone",
@@ -253,42 +256,27 @@ router.get("/deleteMonster", async (req, res) => {
   //get the id of the Monster
   const zoneId = req.query.zoneId;
   const monsterId = req.query.monsterId;
+  let errors = "";
 
   if ((await database.zoneExists(zoneId)) === false) {
-    res.render("generalReturn.html", {
-      headerTitle: "Error",
-      message: "La zona no existe!",
-      destinationLink: "/",
-      destination: "Home",
-    });
+    errors = "La zona no existe!";
+
+    res.json({ errors: errors, errorFlag: true });
   } else {
-    //get the Monsters array
-    let arrayMonsters = await database.getZoneMonsters(zoneId);
+    if ((await database.getMonster(zoneId, monsterId)) === -1) {
+      errors = "El monstruo no existe!";
 
-    //get the position of the Monster in the array (if the Monster doesn't exist, findIndex will return -1) - https://www.w3schools.com/jsref/jsref_findindex.asp
-    let i = arrayMonsters.findIndex(
-      (monster) => monster._id.toString() === monsterId,
-    );
-
-    if (i === -1) {
-      res.render("generalReturn.html", {
-        headerTitle: "Error",
-        message: "El monstruo no existe!",
-        destinationLink: "/",
-        destination: "Home",
-      });
+      res.json({ errors: errors, errorFlag: true });
     } else {
-      const monsterName = arrayMonsters[i].name;
-      arrayMonsters.splice(i, 1); // https://www.w3schools.com/jsref/jsref_splice.asp
-
       //update the array of Monsters in DB
-      await database.deleteMonster(zoneId, arrayMonsters);
+      await database.deleteMonster(zoneId, monsterId);
 
-      res.json({ monstersArray: arrayMonsters, succes: true, monsterId });
+      res.json({ errors: errors, errorFlag: false });
     }
   }
 });
 
+// Falta esto (se ocupa nico)
 // Call to render the Monsters Form 1st step to the creation or edit of Monsters
 router.get("/formMonster", async (req, res) => {
   const zoneId = req.query.zoneId;
@@ -326,6 +314,7 @@ router.get("/formMonster", async (req, res) => {
   }
 });
 
+// Falta esto  (se ocupa nico)
 // /newMonster
 router.post(
   "/newMonster",
@@ -342,26 +331,34 @@ router.post(
 
     if (errorMessage === "") {
       await database.addMonster(zoneId, monster);
+
+      console.log(await database.getMonster2(monster._id));
+      console.log(monster._id);
       //renderizo una plantilla html
       res.render(
         "monsterCards.html",
         {
-        zone: { _id: zoneId }, //each monster needs their zone id to do actions
-        monsters: addEditOptionsToMonster([monster]),
-        getRanks,
-        getDifficulty,
-        getMinSize,
-        getMaxSize,
-      },
-      //añadir este tercer parametro evita que se recarge la ventana para "cargar" la plantilla
-      // y convierte "monsterCards.html" en un String ya rellenado con Mustache
-      // html = "monsterCards.html"
-      (error, html) => {
-        if (error) return res.status(500).json({ error: "No se pudo generar la card" });
-        res.json({ html: html.trim(), count: (zone.monsters?.length ?? 0) + 1 });
-
-      },
-      )
+          zone: { _id: zoneId }, //each monster needs their zone id to do actions
+          monsters: addEditOptionsToMonster([monster]),
+          getRanks,
+          getDifficulty,
+          getMinSize,
+          getMaxSize,
+        },
+        //añadir este tercer parametro evita que se recarge la ventana para "cargar" la plantilla
+        // y convierte "monsterCards.html" en un String ya rellenado con Mustache
+        // html = "monsterCards.html"
+        (error, html) => {
+          if (error)
+            return res
+              .status(500)
+              .json({ error: "No se pudo generar la card" });
+          res.json({
+            html: html.trim(),
+            count: (zone.monsters?.length ?? 0) + 1,
+          });
+        },
+      );
       //
     } else {
       return res.status(400).json({ error: errorMessage });
@@ -369,6 +366,7 @@ router.post(
   },
 );
 
+// Falta esto  (se ocupa nico)
 // /updateMonster
 router.post(
   "/updateMonster",
@@ -396,20 +394,23 @@ router.post(
       await database.updateMonster(zoneId, monsterId, newMonster);
 
       res.render(
-      "monsterCards.html",
-      {
-        zone: { _id: zoneId }, // monsterCard solo usa zone._id
-        monsters: addEditOptionsToMonster([newMonster]),
-        getRanks,
-        getDifficulty,
-        getMinSize,
-        getMaxSize,
-      },
-      (error, html) => {
-        if (error) return res.status(500).json({ error: "No se pudo generar la card" });
-        res.json({ html: html.trim() });
-      },
-    );
+        "monsterCards.html",
+        {
+          zone: { _id: zoneId }, // monsterCard solo usa zone._id
+          monsters: addEditOptionsToMonster([newMonster]),
+          getRanks,
+          getDifficulty,
+          getMinSize,
+          getMaxSize,
+        },
+        (error, html) => {
+          if (error)
+            return res
+              .status(500)
+              .json({ error: "No se pudo generar la card" });
+          res.json({ html: html.trim() });
+        },
+      );
       //
     } else {
       res.render("generalReturn.html", {
@@ -422,6 +423,7 @@ router.post(
   },
 );
 
+//Falta poder buscar parte de una palabra
 // /search
 router.get("/search", async (req, res) => {
   const pageSize = 6;

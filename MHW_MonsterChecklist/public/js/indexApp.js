@@ -47,7 +47,6 @@ function getTemperature(zone) {
 
 document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("scroll", () => {
-
     //checks everytime the position of the Vertical Scroll bar
     const isBottom =
       window.innerHeight + window.scrollY >=
@@ -67,8 +66,7 @@ async function loadMoreZones() {
   const spinner = document.getElementById("zonesSpinner");
   spinner.style.display = "block";
 
-  async function addMoreZones()
-  {
+  async function addMoreZones() {
     try {
       const response = await fetch(
         `/loadMoreZones?index=${index}&limit=${LIMIT_ZONES_SHOWN}`,
@@ -130,5 +128,5 @@ async function loadMoreZones() {
     }
   }
 
-  setTimeout(() => addMoreZones(),500);
+  setTimeout(() => addMoreZones(), 300);
 }

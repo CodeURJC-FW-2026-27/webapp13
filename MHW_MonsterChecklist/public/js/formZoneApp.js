@@ -7,6 +7,34 @@ const ENV_MAX_LENGTH = 100;
 const DESC_MIN_LENGTH = 3;
 const DESC_MAX_LENGTH = 100;
 
+const loadingBox = document.getElementById("loadingBox");
+const formZone = document.getElementById("zoneForm");
+
+const modal = new bootstrap.Modal("#modal");
+const modalText = document.getElementById("messageModalText");
+const modalAcceptButton = document.getElementById("modalAcceptButton");
+const modalCloseButton = document.getElementById("modalCloseButton");
+
+function displaySpinner() {
+  loadingBox.style.display = "block"; //show Spinner
+  formZone.style.display = "none"; //Hide Form
+}
+
+function hideSpinner() {
+  loadingBox.style.display = "none";
+  formZone.style.display = "block";
+}
+
+function hideButton(button) {
+  button.style.display = "none";
+  button.onclick = "";
+}
+
+function displayButton(button, action) {
+  button.style.display = "block";
+  button.onclick = action;
+}
+
 let errors = {};
 
 function doesErrorsExist() {
@@ -226,43 +254,38 @@ function showErrors(errorsVar) {
 async function submitZone(event) {
   event.preventDefault();
 
-  const loadingBox = document.getElementById("loadingBox");
-  const formZone = document.getElementById("zoneForm");
-
   let zoneFormData = new FormData(event.target);
-
-  function displaySpinner() {
-    loadingBox.style.display = "block"; //show Spinner
-    formZone.style.display = "none"; //Hide Form
-  }
-
-  function hideSpinner() {
-    loadingBox.style.display = "none";
-    formZone.style.display = "block";
-  }
 
   displaySpinner();
 
-  try {
-    setTimeout(async () => {
-      let { errors, errorFlag, zoneId } =
-        await verifyZoneValuesInServer(zoneFormData);
+  let { errors, errorFlag, zoneId } =
+    await verifyZoneValuesInServer(zoneFormData);
 
+  try {
+    setTimeout(() => {
       if (errorFlag) {
-        let alertMessage = "Hay errores en el formulario, compruebelos!\n";
+        let alertMessage = "Hay errores en el formulario, compruebelos!<br>";
 
         for (const property in errors) {
           if (property == "others")
             alertMessage += "Errores que no son del formulario: ";
-          alertMessage += `${errors[property]}\n`;
+          alertMessage += `${errors[property]}<br>`;
         }
 
-        alert(alertMessage);
+        displayButton(modalCloseButton, () => modal.hide());
+        hideButton(modalAcceptButton);
+
+        modalText.innerHTML = alertMessage;
+        modal.show();
         showErrors(errors);
       } else {
-        alert("No ha habido ningun error!");
-        window.location.replace(`/details?id=${zoneId}`);
-        // Success: redirect to the New Zone Details Page
+        displayButton(modalAcceptButton, () =>
+          window.location.replace(`/details?id=${zoneId}`),
+        );
+        hideButton(modalCloseButton);
+
+        modalText.innerHTML = "No ha habido ningun error!";
+        modal.show();
       }
 
       hideSpinner();
