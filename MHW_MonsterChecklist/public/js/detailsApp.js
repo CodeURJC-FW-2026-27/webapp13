@@ -171,8 +171,8 @@ async function deleteMonster(deleteButton) {
       modal.show();
     } else {
       monsterCard.remove();
-      displayButton(modalAcceptButton, () => deleteMonster(deleteButton));
-      displayButton(modalCloseButton, () => modal.hide());
+      hideButton(modalCloseButton);
+      displayButton(modalAcceptButton, () => modal.hide());
 
       modalText.innerHTML = "No ha habido ningun error!";
       modal.show();
