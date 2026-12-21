@@ -105,7 +105,7 @@ async function submitMonsterEdit(event) {
 
   //"Mostrar" el spinner
   loadingBox.style.display = "block"; //show Spinner
-  detailsDiv.style.display = "none"; //ocultar Details
+  detailsDiv.style.display = "none"; //hide Details
 
   errorBox.style.display = "none"; //esconder caja de notificaion de errores
 
@@ -125,15 +125,15 @@ async function submitMonsterEdit(event) {
     //Manipulationg the DOM.
     // The Card of the updated monster(inputs included) will substitute the OLD Card
     //result = updatedMonster, form = the Old Monster HTML card
-    form.outerHTML = result.html;
+    form.innerHTML = result.html;
   } catch (error) {
     // Remain hidden
     errorBox.textContent = error.message;
     errorBox.style.display = "block";
   } finally {
     loadingBox.style.display = "none"; //show Spinner
-    detailsDiv.style.display = "block"; //ocultar Details
-    form.inert = false; //formulario vuelve a ser editable
+    detailsDiv.style.display = "block"; //hide Details
+    form.inert = false; //form is back to be editable
   }
 }
 

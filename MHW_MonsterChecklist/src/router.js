@@ -332,9 +332,9 @@ router.post(
     if (errorMessage === "") {
       await database.addMonster(zoneId, monster);
 
-      console.log(await database.getMonster2(monster._id));
+      console.log(await database.getMonster(monster._id));
       console.log(monster._id);
-      //renderizo una plantilla html
+      //render the template html
       res.render(
         "monsterCards.html",
         {
@@ -345,16 +345,16 @@ router.post(
           getMinSize,
           getMaxSize,
         },
-        //añadir este tercer parametro evita que se recarge la ventana para "cargar" la plantilla
-        // y convierte "monsterCards.html" en un String ya rellenado con Mustache
+        // Adding this third parameter prevents the window from reloading to "load" the template
+        // and turns "monsterCards.html" into a String already rendered with Mustache
         // html = "monsterCards.html"
-        (error, html) => {
+        (error, monsterCardsHTML) => {
           if (error)
             return res
               .status(500)
               .json({ error: "No se pudo generar la card" });
           res.json({
-            html: html.trim(),
+            html: monsterCardsHTML.trim(),
             count: (zone.monsters?.length ?? 0) + 1,
           });
         },
@@ -396,19 +396,19 @@ router.post(
       res.render(
         "monsterCards.html",
         {
-          zone: { _id: zoneId }, // monsterCard solo usa zone._id
+          zone: { _id: zoneId }, // monsterCard needs the zone._id
           monsters: addEditOptionsToMonster([newMonster]),
           getRanks,
           getDifficulty,
           getMinSize,
           getMaxSize,
         },
-        (error, html) => {
+        (error, monsterCardsHTML) => {
           if (error)
             return res
               .status(500)
               .json({ error: "No se pudo generar la card" });
-          res.json({ html: html.trim() });
+          res.json({ html: monsterCardsHTML.trim() });
         },
       );
       //
