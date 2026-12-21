@@ -28,6 +28,7 @@ import {
   verifyMonsterValues,
   verifyZoneValues,
   verifyZoneUniqueName,
+  verifySearchBarTerm,
 } from "./entityBuildersAndVerifiers.js";
 
 import {
@@ -72,16 +73,17 @@ router.get("/loadMoreZones", async (req, res) => {
   const index = parseInt(req.query.index);
   const limit = parseInt(req.query.limit);
   let filter=req.query.filter;
-  console.log(typeof filter);
-  if (filter!=="undefined"){filter=JSON.parse(filter)}
+  let key=null;
+  
+  if (filter!=="undefined"){
+    filter=JSON.parse(filter)// {key:value}
+    let keyArray = Object.keys(filter); //get the key Name, it can only be "temperature","rank","difficulty" or "name"
+    key=keyArray[0];//We search by "filter" or by the input in the search bar
+  }
   else{filter=undefined};
 
-  console.log(typeof(filter));
-
-
-
   //Returns a JSON list
-  const zones = await database.getZonesByScroll(index, limit, filter);
+  const zones = await database.getZonesByScroll(index, limit, filter,key);
   res.json(zones);
 });
 
@@ -435,37 +437,22 @@ router.post(
 //Falta poder buscar parte de una palabra
 // /search
 router.get("/search", async (req, res) => {
-  const pageSize = 6;
+  const index = 0;
+  const limit = 6;
+
   const searchTerm = (req.query.zoneName ?? "").trim();
+  //protection against malicious RegEx input: convert the RegEx into a String
+  const safeTerm=verifySearchBarTerm(searchTerm);
 
-  const totalZones = searchTerm
-    ? await database.countZonesByName(searchTerm)
-    : 0;
-
-  const totalPages = Math.ceil(totalZones / pageSize);
-
-  let currentPage = Number.parseInt(req.query.page, 10) || 1;
-  currentPage = Math.max(1, Math.min(currentPage, totalPages || 1));
-
-  const zones = searchTerm
-    ? await database.searchZonesByName(searchTerm, currentPage, pageSize)
+  const zones = safeTerm
+    ? await database.searchZonesByName(index,limit,safeTerm)
     : [];
 
   res.render("index.html", {
     headerTitle: "Bestiario Monster Hunter",
     zones,
-    searchTerm,
-    pageUrl: `/search?zoneName=${encodeURIComponent(searchTerm)}&page=`,
-    pages: Array.from({ length: totalPages }, (_, i) => ({
-      number: i + 1,
-      isCurrent: i + 1 === currentPage,
-    })),
-    currentPage,
-    hasPages: totalPages > 1,
-    previousPage: currentPage - 1,
-    nextPage: currentPage + 1,
-    hasPrevious: currentPage > 1,
-    hasNext: currentPage < totalPages,
+    safeTerm,
+    pageUrl: `/search?zoneName=${encodeURIComponent(safeTerm)}`,
     getRanks,
     getDifficulty,
     getTemperature,
@@ -474,8 +461,9 @@ router.get("/search", async (req, res) => {
 
 // /filter
 router.get("/filter/:filter", async (req, res) => {
+  const index = 0;
+  const limit = 6;
   const filter = req.params.filter.toString();
-console.log(filter)
   let zones = null;
   let headerTitle = null;
   let filterD = null;
@@ -511,7 +499,7 @@ console.log(filter)
       let difficulty = difficultyToNumber(req.query.difficulty);
       filterD = { difficulty: difficulty };
 
-      zones = await database.getZonesWithFilter(filterD);
+      zones = await database.getZonesWithFilter(index,limit,filterD);
 
       headerTitle = `Dificultad: ${"⭐".repeat(difficulty)}`;
 
@@ -519,7 +507,7 @@ console.log(filter)
     case "rank":
       let rank = req.query.rank;
       filterD = { [`ranks.${rankToNumber(rank)}`]: true };
-      zones = await database.getZonesWithFilter(filterD);
+      zones = await database.getZonesWithFilter(index,limit,filterD);
 
       headerTitle = `Categoria: ${rank}`;
 
@@ -528,7 +516,7 @@ console.log(filter)
       let temperature = Number(req.query.temperature);
 
       filterD = { temperature: temperature };
-      zones = await database.getZonesWithFilter(filterD);
+      zones = await database.getZonesWithFilter(index,limit,filterD);
 
       headerTitle = `Temperatura: ${tempToString(temperature)}`;
       break;

@@ -152,3 +152,7 @@ export async function verifyMonsterValues(monster, zoneId, oldName = null) {
     return "La descripcion no coincide con la longitud pedida!";
   return "";
 }
+
+export function verifySearchBarTerm(term){
+  return term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
