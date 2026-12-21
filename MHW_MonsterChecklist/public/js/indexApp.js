@@ -68,8 +68,38 @@ async function loadMoreZones() {
 
   async function addMoreZones() {
     try {
+
+      let filterinUrl=location.pathname;
+      let filterValue=new URLSearchParams(location.search);
+     filter=filterinUrl.split("/").filter(Boolean);
+     filter=filter[1]
+     let value;
+  
+      switch (filter) {
+        
+
+         case "difficulty":
+          value = parseInt(filterValue.get("difficulty"))
+           filterD = { difficulty: value };
+           break;
+
+         case "rank":
+           value = filterValue.get("rank")
+           filterD = { rank: value };
+           break;
+
+           case "temperature":
+           value = parseInt(filterValue.get("temperature"))
+           filterD = { temperature: value };
+           break;
+
+           case undefined:
+           filterD = undefined;
+           break;
+       }
+       filterD=JSON.stringify(filterD);
       const response = await fetch(
-        `/loadMoreZones?index=${index}&limit=${LIMIT_ZONES_SHOWN}`,
+        `/loadMoreZones?index=${index}&limit=${LIMIT_ZONES_SHOWN}&filter=${filterD}`,
       ); // try to load more zones
 
       if (!response.ok) {

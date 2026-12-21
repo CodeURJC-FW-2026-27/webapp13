@@ -71,8 +71,17 @@ router.get("/", async (req, res) => {
 router.get("/loadMoreZones", async (req, res) => {
   const index = parseInt(req.query.index);
   const limit = parseInt(req.query.limit);
+  let filter=req.query.filter;
+  console.log(typeof filter);
+  if (filter!=="undefined"){filter=JSON.parse(filter)}
+  else{filter=undefined};
+
+  console.log(typeof(filter));
+
+
+
   //Returns a JSON list
-  const zones = await database.getZonesByScroll(index, limit);
+  const zones = await database.getZonesByScroll(index, limit, filter);
   res.json(zones);
 });
 
@@ -466,7 +475,7 @@ router.get("/search", async (req, res) => {
 // /filter
 router.get("/filter/:filter", async (req, res) => {
   const filter = req.params.filter.toString();
-
+console.log(filter)
   let zones = null;
   let headerTitle = null;
   let filterD = null;
