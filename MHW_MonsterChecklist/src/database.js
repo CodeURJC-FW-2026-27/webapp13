@@ -148,8 +148,8 @@ export async function getZonesPage(page, pageSize) {
   return await zones.find().skip(page).limit(pageSize).toArray();
 } // get the zones per page
 
-export async function getZonesByScroll(index, limit) {
-  return await zones.find().sort({ _id: 1 }).skip(index).limit(limit).toArray();
+export async function getZonesByScroll(index, limit, filter) {
+  return await zones.find(filter).sort({ _id: 1 }).skip(index).limit(limit).toArray();
 }
 export async function getZonesCount() {
   return await zones.countDocuments();
