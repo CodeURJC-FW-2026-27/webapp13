@@ -313,6 +313,29 @@
          4. database.js https://github.com/CodeURJC-FW-2026-27/webapp13/blob/main/MHW_MonsterChecklist/src/database.js
          5. details.html https://github.com/CodeURJC-FW-2026-27/webapp13/blob/main/MHW_MonsterChecklist/views/details.html
 
+   - Nicolas Gutu
+      - Aportaciones: validaciones en local, validaciones en servidor, preview de imagen, cambios en el router y en el backend para funcionalidades nuevas o cambios para que tenga mas sentido
+         - Commits:
+            1. Funcionalidad de nueva zona y actualizar zona con AJAX, validaciones y drop para imagen + alerts temporales
+            https://github.com/CodeURJC-FW-2026-27/webapp13/commit/b5b3acc049f87523b050ef78d7039ae095b78b40
+            2. Terminado completo del formulario para zonas, editar, actualizar y borrar + dialogos
+            https://github.com/CodeURJC-FW-2026-27/webapp13/commit/1240a8ed8ddf5cf58af94121e6d7f5a7d958937a
+            3. Funcionalidad de new, update y edit de monstruos (aunque ponga zona, es monstruos)
+            https://github.com/CodeURJC-FW-2026-27/webapp13/commit/9fe229a30dbd56fdefd768d468bb646cafa2be87
+            4. Cambios en router para que sea mas legible
+            https://github.com/CodeURJC-FW-2026-27/webapp13/commit/58643b379cddb1fa661e4276cd84a0405df0bfc2
+            5. Cambios en router para que sea mas legible parte 2
+            https://github.com/CodeURJC-FW-2026-27/webapp13/commit/22e4ddbc76df1946f438bf39ec2dc6aaa423fdcf
+
+
+      - Ficheros en que mas he participado:
+         1. router.js
+         2. formZoneApp.js
+         3. formZoneImage.js
+         4. detailsApp.js
+         5. database.js
+
+
    
     
    
