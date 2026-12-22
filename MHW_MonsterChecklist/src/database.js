@@ -54,6 +54,10 @@ export async function getZoneMonsters(zoneId) {
 }
 
 export async function updateZone(zoneId, updatedZone) {
+  await zones.updateOne(
+    { _id:new ObjectId(zoneId), monsters: { $type: "array" } },
+    { $set: { "monsters.$[].habitat": updatedZone.name } },
+  );
   return await zones.updateOne(
     { _id: new ObjectId(zoneId) },
     {
@@ -66,10 +70,10 @@ export async function updateZone(zoneId, updatedZone) {
         enviroment: updatedZone.enviroment,
         temperature: updatedZone.temperature,
         description: updatedZone.description,
-        monsters: updatedZone.monsters,
       },
     },
   );
+  
 }
 
 export async function getZoneNames() {
