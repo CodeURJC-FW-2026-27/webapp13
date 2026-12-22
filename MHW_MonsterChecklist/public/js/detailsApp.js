@@ -300,7 +300,7 @@ function verifyInformation(element) {
 
 //Makes the desired Card to be Editable
 async function convertCardToEditForm(button) {
-  const card = button.closest(".card"); // pilla el elmento padre del boton
+  const card = button.closest(".card"); 
 
   setCardEditMode(card, true);
 }
@@ -310,10 +310,10 @@ function cancelEditMonster(button) {
   const form = button.closest("form");
   const card = form.querySelector(".card");
 
-  restoreSavedImage(card); //Restauramos la imagen antigua del monstruo
-  form.reset(); //Limpiar el formulario
+  restoreSavedImage(card); //Restore the image
+  form.reset(); //reset the fields 
 
-  setCardEditMode(card, false); // Mostramos los valores no editoable y escondemos inputs
+  setCardEditMode(card, false); 
 }
 
 function setCardEditMode(card, isEditing) {
@@ -502,7 +502,7 @@ async function deleteMonster(deleteButton) {
   }
 }
 
-// Falta mirar como va esto de la imagen, poner el drop zone y su puta madre
+
 function previewMonsterImage(input) {
   const card = input.closest(".card");
   const img = card.querySelector(".card-img-top");

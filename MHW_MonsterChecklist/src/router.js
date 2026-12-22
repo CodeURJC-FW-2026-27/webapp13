@@ -191,7 +191,6 @@ router.get("/deleteZone", async (req, res) => {
   }
 });
 
-// A ver si se puede simplificar un poco el codigo
 // /verifyZone
 router.post(
   "/verifyZone",
@@ -343,7 +342,7 @@ router.post(
               getDifficulty,
               getMinSize,
               getMaxSize,
-            }, // si ponemos otro parametro, genera la plantilla y no lo devuelve directamente
+            }, 
             (error, monsterHTML) => {
               res.json({
                 errors: errors,
@@ -385,7 +384,7 @@ router.post(
             getDifficulty,
             getMinSize,
             getMaxSize,
-          }, // si ponemos otro parametro, genera la plantilla y no lo devuelve directamente
+          }, 
           (error, monsterHTML) => {
             res.json({
               errors: errors,
@@ -400,7 +399,7 @@ router.post(
   },
 );
 
-//Falta poder buscar parte de una palabra
+
 // /search
 router.get("/search", async (req, res) => {
   const index = 0;

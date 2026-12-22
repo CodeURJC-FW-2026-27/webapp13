@@ -109,8 +109,8 @@ export function addEditOptionsToMonster(arrayMonsters){
   return (arrayMonsters ?? []).map((monster)=>{
     const id= monster._id.toString();
     
-    //A cada Objeto de Montruo le añado las siguientes funciones para que con Mustache 
-    // se rellene el formulario de edicion de cada uno de los monstruos
+    // Adds the following functions to each Monster object so that Mustache
+// can populate the edit form for each monster
     return Object.assign({},monster,{
       editDifficultyOptions: makeRadioSelector(
         difficultyMap,

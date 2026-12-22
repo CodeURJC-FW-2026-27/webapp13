@@ -137,15 +137,6 @@ export async function getMonsterNames(zoneId) {
   return names?.monsters ? names.monsters.map((monster) => monster.name) : []; // return the array of monster names if found, otherwise return an empty array
 }
 
-// Hay que ver esto como va
-// async function deleteImage(filePath) {
-//   try {
-//     await fs.unlink(filePath); // e.g., './uploads/photo.png'
-//   } catch (err) {
-//     if (err.code === 'ENOENT') console.log('File not found');
-//     else throw err;
-//   }
-// }
 
 // Pagination and search operations
 
