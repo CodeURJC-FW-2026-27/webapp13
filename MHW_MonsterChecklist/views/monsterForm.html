@@ -63,8 +63,23 @@
           Imagen de la criatura
           {{#isEdit}}(Actual: {{monster.image}}){{/isEdit}}
         </label>
-        <input type="file" class="form-control" id="formDetailsMonsterImage" accept="image/*"
+        <input type="file" class="form-control" id="formDetailsMonsterImageForm" accept="image/*"
           name="formDetailsMonsterImage" />
+
+        <div id="formImagePreviewBox">
+            <!--Image Preview Placeholder-->
+            <div id="imagePreview" class="mouseThrough" style="display: none">
+              <p class="mb-0 text-center mouseThrough">Foto Nueva</p>
+              <img id="imagePreviewImg" class="imagePreviewStyle" alt="Vista previa de la imagen">
+            </div>
+
+            <p id="dropHint" class="mb-0 text-center">Arrastra una imagen aquí</p>
+
+          </div>
+          <button type="button" class="btn btn-secondary mt-2" onclick="deleteImageForm()">Borrar Imagen</button>
+
+          <input type="hidden" name="formMonsterOldImage" value="{{ image }}" />
+        
       </div>
 
       <!--Species-->
@@ -160,7 +175,7 @@
       <input type="hidden" name="habitat" value="{{zone.name}}" />
       <input type="hidden" name="formDetailsZoneId" value="{{ zone._id }}" />
       <input type="hidden" name="formDetailsMonsterId" value="" />
-      <input type="hidden" name="formMonsterOldImage" value="{{ image }}" />
+      
       
     </form>
   </div>

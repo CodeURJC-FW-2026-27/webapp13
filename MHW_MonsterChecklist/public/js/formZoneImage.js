@@ -14,6 +14,18 @@ window.addEventListener("drop", (e) => {
   }
 });
 
+window.addEventListener("dragover", (e) => {
+  const fileItems = [...e.dataTransfer.items].filter(
+    (item) => item.kind === "file",
+  );
+  if (fileItems.length > 0) {
+    e.preventDefault();
+    if (!dropZone.contains(e.target)) {
+      e.dataTransfer.dropEffect = "none";
+    }
+  }
+});
+
 dropZone.addEventListener("dragover", (e) => {
   const fileItems = [...e.dataTransfer.items].filter(
     (item) => item.kind === "file",
@@ -35,18 +47,6 @@ dropZone.addEventListener("dragenter", (e) => {
 dropZone.addEventListener("dragleave", (e) => {
   if (!dropZone.contains(e.relatedTarget)) {
     dropZone.classList.remove("dragover");
-  }
-});
-
-window.addEventListener("dragover", (e) => {
-  const fileItems = [...e.dataTransfer.items].filter(
-    (item) => item.kind === "file",
-  );
-  if (fileItems.length > 0) {
-    e.preventDefault();
-    if (!dropZone.contains(e.target)) {
-      e.dataTransfer.dropEffect = "none";
-    }
   }
 });
 

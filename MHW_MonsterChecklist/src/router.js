@@ -225,6 +225,11 @@ router.post(
         } else {
           zone.monsters = structuredClone(DBZone.monsters); // DEEP cloning of the monsters (eso es de POO :) )
 
+          // el id se copia mal porque es bobo
+          for(let i = 0 ;i<zone.monsters.length; i++){
+              zone.monsters[i]._id = DBZone.monsters[i]._id;
+          }
+
           if (zone.monsters) {
             for (let monster of zone.monsters) {
               //change the habitat name

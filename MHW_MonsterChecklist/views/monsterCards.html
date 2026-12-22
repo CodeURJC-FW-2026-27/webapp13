@@ -7,16 +7,15 @@
       src="/image?filename={{image}}"
       alt="..."
     />
-    <input name="oldImage" id="oldImage" value="{{image}}" type="hidden" />
     <div class="card-body">
       <h2 class="card-title h4 display-value" data-field="name">{{name}}</h2>
       <input name="name" value="{{name}}" type="text" class="edit-field form-control"
-      placeholder="{{name}}"  style="display: none;"/>
+      placeholder="{{name}}" required minlength="3" maxlength="100" pattern="[A-Z].*" style="display: none;"/>
       <p class="text-danger mb-0" data-error-for="name"></p>
       <!-- image input-->
         <!--Image (only - edition) -->
         <div class="mb-3 edit-field" style="display:none">
-          <label class="form-label">Cambiar imagen (opcional)</label>
+          <p class="form-label text-center mb-0">Cambiar imagen (opcional)</p>
           <input
             type="file"
             name="formDetailsMonsterImage"
@@ -25,6 +24,8 @@
             data-saved-src="/image?filename={{image}}"
             onchange="previewMonsterImage(this)"
           />
+          <button type="button" class="btn btn-secondary mt-2" onclick="deleteImageEdit(this)">Borrar Imagen</button>
+          
         </div>
 
         <table class="table">
@@ -37,7 +38,7 @@
                     {{#editDifficultyOptions}}
                     <div class="form-check form-check-inline">
                       <!--El mustache funciona-->
-                      <input class="form-check-input" type="radio" name="difficulty"
+                      <input class="form-check-input" type="radio" name="difficulty" required
                         value="{{value}}" id="{{id}}" {{#checked}}checked{{/checked}} />
                       <label class="form-check-label" for="{{id}}">{{label}}</label>
                       
@@ -70,7 +71,7 @@
               <td class="display-value" data-field="species">{{species}}</td>
               <td>
                 <div class="form-group formDiv edit-field" style="display:none">
-                  <select class="form-select" name="species" aria-label="Especie">
+                  <select class="form-select" name="species" aria-label="Especie" required>
                     {{#editSpeciesOptions}}
                     <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
                     {{/editSpeciesOptions}}
@@ -98,7 +99,7 @@
               <td class="display-value" data-field="effects">{{effects.0}}</td>
               <td>
                 <div class="form-group formDiv edit-field" style="display:none">                          
-                  <select class="form-select" name="effects">
+                  <select class="form-select" name="effects" required>
                   {{#editEffectOptions}}
                       <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
                     {{/editEffectOptions}}
@@ -113,7 +114,7 @@
               <td class="display-value" data-field="weakness">{{#weaknesses}} {{weaknesses.0}} {{/weaknesses}}</td>
               <td>
                 <div class="form-group formDiv edit-field" style="display:none">
-                  <select class="form-select" name="weakness">
+                  <select class="form-select" name="weakness" required>
                   {{#editWeaknessOptions}}
                       <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
                     {{/editWeaknessOptions}}
@@ -128,7 +129,7 @@
               <td class="display-value" data-field="resistance">{{#resistances}} {{resistances.0}} {{/resistances}}</td>
               <td>
                 <div class="form-group formDiv edit-field" style="display:none">
-                  <select class="form-select" name="resistances">
+                  <select class="form-select" name="resistances" required>
                     {{#editResistanceOptions}}
                       <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
                     {{/editResistanceOptions}}
@@ -154,12 +155,12 @@
                     <label class="formButtonLabel">Tamaño monstruo(en cm)</label>
                     <div class="col">
                       <label class="formButtonLabel">Minimo</label>
-                      <input value="{{minSize}}" name="minSize" type="number" class="form-control"
+                      <input value="{{minSize}}" name="minSize" type="number" class="form-control" required
                        />
                     </div>
                     <div class="col">
                       <label  class="formButtonLabel">Maximo</label>
-                      <input name="maxSize" value="{{maxSize}}" type="number" class="form-control"
+                      <input name="maxSize" value="{{maxSize}}" type="number" class="form-control" required
                         />
                     </div>
                     <p class="text-danger mb-0" data-error-for="size"></p>
@@ -173,7 +174,8 @@
         <p class="card-text display-value" data-field="information">{{information}}</p>
         <div class="form-group formDiv edit-field" style="display: none;">
           <label class="formButtonLabel">Informacion</label>
-          <textarea name="information" class="form-control"
+          <textarea name="information" class="form-control"  required
+            minlength="3" maxlength="600"
             >{{information}}</textarea>
             <p class="text-danger mb-0" data-error-for="information"></p>
         </div>

@@ -120,6 +120,7 @@
           <!-- Preview box for the image of the hunting zone -->
           <div id="formImagePreviewBox">
             {{#isEdit}}
+            <p class=" text-center">Cambiar imagen (opcional)</p>
             <div id="oldImageBox" class="mouseThrough">
               <p class="mb-0 text-center mouseThrough">Foto vieja</p>
               <img src="/image?filename={{ zone.image }}" class="imagePreviewStyle" alt="Imagen actual de {{ zone.name }}" />
@@ -162,12 +163,6 @@
               <h1 class="modal-title fs-5" id="messageModalLabel">
                 Notificacion:
               </h1>
-              <!-- <button
-                type="button"
-                class="btn-close"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-              ></button> -->
             </div>
             <div class="modal-body">
               <p id="messageModalText"></p>

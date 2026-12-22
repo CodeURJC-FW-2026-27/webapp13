@@ -15,6 +15,91 @@ const p = document.getElementById("p-loading");
 
 const monstersList = document.getElementById("monstersList");
 
+//https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop
+const dropZoneForm = document.getElementById("formImagePreviewBox");
+
+const previewCardForm = document.getElementById("imagePreview");
+const previewImgForm = document.getElementById("imagePreviewImg"); //the img tag to insert the image to preview
+const fileInputForm = document.getElementById("formDetailsMonsterImageForm");
+
+dropZoneForm.addEventListener("drop", dropHandlerForm);
+
+window.addEventListener("drop", (e) => {
+  if ([...e.dataTransfer.items].some((item) => item.kind === "file")) {
+    e.preventDefault();
+  }
+});
+
+window.addEventListener("dragover", (e) => {
+  const fileItems = [...e.dataTransfer.items].filter(
+    (item) => item.kind === "file",
+  );
+  if (fileItems.length > 0) {
+    e.preventDefault();
+    if (!dropZoneForm.contains(e.target)) {
+      e.dataTransfer.dropEffect = "none";
+    }
+  }
+});
+
+function dropHandlerForm(ev) {
+  ev.preventDefault();
+
+  dropZoneForm.classList.remove("dragover");
+
+  const file = ev.dataTransfer.files[0];
+
+  if (!file) return;
+
+  if (file.type.startsWith("image/")) {
+    fileInputForm.files = ev.dataTransfer.files;
+
+    displayImagesForm(file);
+  }
+}
+
+function displayImagesForm(file) {
+  if (!file) return;
+  if (file.type.startsWith("image/")) {
+    URL.revokeObjectURL(previewImgForm.src);
+
+    previewImgForm.src = URL.createObjectURL(file);
+    previewImgForm.alt = file.name;
+    previewImgForm.style.display = "block";
+    previewCardForm.style.display = "block";
+  }
+}
+
+function deleteImageForm() {
+  if (fileInputForm.value) {
+    URL.revokeObjectURL(previewImgForm.src);
+    previewImgForm.removeAttribute("src");
+    previewImgForm.style.display = "none";
+    previewCardForm.style.display = "none";
+    fileInputForm.value = "";
+  }
+}
+
+function deleteImageEdit(element) {
+  const card = element.closest(".card");
+  const img = card.querySelector(".card-img-top");
+  const input = card.querySelector(`[name="formDetailsMonsterImage"]`);
+  const formOldImage = card.querySelector(`[name="formMonsterOldImage"]`)
+
+  if (input.value) {
+    URL.revokeObjectURL(img.src);
+    img.removeAttribute("src");
+    img.style.display = "none";
+    input.value = "";
+  }
+  else {
+    URL.revokeObjectURL(img.src);
+    img.style.display = "none";
+    img.removeAttribute("src");
+    formOldImage.value = "DEFAULT_IMAGE.gif";
+  }
+}
+
 function displaySpinner() {
   loadingBox.style.display = "block"; //show Spinner
   formZone.style.display = "none"; //Hide Form
@@ -511,6 +596,7 @@ function previewMonsterImage(input) {
   if (!file || !file.type.startsWith("image/")) return;
 
   URL.revokeObjectURL(img.src);
+  img.style.display = "block";
   const url = URL.createObjectURL(file);
   img.src = url;
 }
