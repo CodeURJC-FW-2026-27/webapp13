@@ -280,6 +280,8 @@ async function submitZone(event) {
         );
         hideButton(modalCloseButton);
 
+        event.target.reset();
+
         modalText.innerHTML = "No ha habido ningun error!";
         modal.show();
       }
