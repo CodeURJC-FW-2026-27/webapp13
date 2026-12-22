@@ -1,6 +1,6 @@
 {{#monsters}}
-<form class="editMonsterForm" action="/updateMonster?zoneId={{zone._id}}&monsterId={{_id}}"
-  onsubmit="submitMonsterEdit(event)">
+<form class="editMonsterForm" 
+  onsubmit="submitMonster(event)">
   <div class="card">
     <img
       class="card-img-top"
@@ -8,11 +8,11 @@
       alt="..."
     />
     <input name="oldImage" id="oldImage" value="{{image}}" type="hidden" />
-    <div class="monster-error" style="display:none"></div>
     <div class="card-body">
       <h2 class="card-title h4 display-value" data-field="name">{{name}}</h2>
       <input name="name" value="{{name}}" type="text" class="edit-field form-control"
       placeholder="{{name}}" required minlength="3" maxlength="100" pattern="[A-Z].*" style="display: none;"/>
+      <p class="text-danger mb-0" data-error-for="name"></p>
       <!-- image input-->
         <!--Image (only - edition) -->
         <div class="mb-3 edit-field" style="display:none">
@@ -21,7 +21,7 @@
             type="file"
             name="formDetailsMonsterImage"
             class="form-control"
-            accept="image/*"
+            accept="image/png, image/jpeg, image/jpg, image/gif"
             data-saved-src="/image?filename={{image}}"
             onchange="previewMonsterImage(this)"
           />
@@ -40,8 +40,10 @@
                       <input class="form-check-input" type="radio" name="difficulty"
                         value="{{value}}" id="{{id}}" {{#checked}}checked{{/checked}} required />
                       <label class="form-check-label" for="{{id}}">{{label}}</label>
+                      
                     </div>
                     {{/editDifficultyOptions}}
+                    <p class="text-danger mb-0" data-error-for="difficulty"></p>
                   </div>
               </td>                  
             </tr>
@@ -58,6 +60,7 @@
                     <label class="form-check-label" for="{{id}}">{{label}}</label>
                   </div>
                   {{/editRankOptions}}
+                  <p class="text-danger mb-0" data-error-for="ranks"></p>
                 </div>
               </td>
             </tr>
@@ -72,6 +75,7 @@
                     <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
                     {{/editSpeciesOptions}}
                   </select>
+                  <p class="text-danger mb-0" data-error-for="species"></p>
                 </div>  
               </td>
             </tr>
@@ -85,6 +89,7 @@
                       <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
                     {{/editElementOptions}}
                   </select>
+                  <p class="text-danger mb-0" data-error-for="elements"></p>
                 </div>
               </td>
             </tr>
@@ -98,6 +103,7 @@
                       <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
                     {{/editEffectOptions}}
                   </select>
+                  <p class="text-danger mb-0" data-error-for="effects"></p>
                 </div>
               </td>
             </tr>
@@ -112,9 +118,11 @@
                       <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
                     {{/editWeaknessOptions}}
                   </select>
+                  <p class="text-danger mb-0" data-error-for="weaknesses"></p>
                 </div>
               </td>
             </tr>
+
             <tr>
               <td>Resistencia</td>
               <td class="display-value" data-field="resistance">{{#resistances}} {{resistances.0}} {{/resistances}}</td>
@@ -125,13 +133,18 @@
                       <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
                     {{/editResistanceOptions}}
                   </select>
+                  <p class="text-danger mb-0" data-error-for="resistances"></p>
                 </div>
               </td>
             </tr>
+
             <tr>
               <td>Habitat</td>
               <td>{{habitat}}</td>
+              <p class="text-danger mb-0" data-error-for="habitat"></p>
+              <input type="hidden" name="habitat" value="{{habitat}}" />
             </tr>
+
             <tr>
               <td>Tamaño(en cm)</td>
               <td class="display-value" data-field="size">{{getMinSize}} - {{getMaxSize}}</td>
@@ -149,18 +162,26 @@
                       <input name="maxSize" value="{{maxSize}}" type="number" class="form-control"
                          required/>
                     </div>
+                    <p class="text-danger mb-0" data-error-for="size"></p>
                   </div>
                 </div>
               </td>
             </tr>
           </tbody>
         </table>
+        
         <p class="card-text display-value" data-field="information">{{information}}</p>
         <div class="form-group formDiv edit-field" style="display: none;">
           <label class="formButtonLabel">Informacion</label>
           <textarea name="information" class="form-control" required
             minlength="3" maxlength="600">{{information}}</textarea>
+            <p class="text-danger mb-0" data-error-for="information"></p>
         </div>
+
+        
+        <input type="hidden" name="formDetailsMonsterId" value="{{ _id }}" />
+        <input type="hidden" name="formDetailsZoneId" value="{{ zone._id }}" />
+        <input type="hidden" name="formMonsterOldImage" value="{{ image }}" />
 
         <button type="button" class="btn btn-primary deleteMonsterButton display-value" 
         onclick="deleteMonsterModal(this)"

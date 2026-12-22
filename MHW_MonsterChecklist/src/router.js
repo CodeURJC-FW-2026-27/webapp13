@@ -28,6 +28,7 @@ import {
   verifyMonsterValues,
   verifyZoneValues,
   verifyZoneUniqueName,
+  verifyMonsterUniqueName,
 } from "./entityBuildersAndVerifiers.js";
 
 import {
@@ -45,9 +46,6 @@ const upload = multer({ dest: "uploads/" });
 
 const DEFAULT_IMAGE = "DEFAULT_IMAGE.gif";
 
-//
-//
-//
 // Verify filter applied
 router.get("/", async (req, res) => {
   //number of Zones shown per page
@@ -71,14 +69,15 @@ router.get("/", async (req, res) => {
 router.get("/loadMoreZones", async (req, res) => {
   const index = parseInt(req.query.index);
   const limit = parseInt(req.query.limit);
-  let filter=req.query.filter;
+  let filter = req.query.filter;
   console.log(typeof filter);
-  if (filter!=="undefined"){filter=JSON.parse(filter)}
-  else{filter=undefined};
+  if (filter !== "undefined") {
+    filter = JSON.parse(filter);
+  } else {
+    filter = undefined;
+  }
 
-  console.log(typeof(filter));
-
-
+  console.log(typeof filter);
 
   //Returns a JSON list
   const zones = await database.getZonesByScroll(index, limit, filter);
@@ -178,8 +177,6 @@ router.get("/deleteZone", async (req, res) => {
   const zoneId = req.query.zoneId;
   const zone = await database.getZone(zoneId);
 
-  console.log(zone);
-
   let errors = "";
 
   if (zone === null) {
@@ -250,7 +247,7 @@ router.post(
       }
 
       if (errorFlag || errorFlagName) {
-        res.json({ errors: errors, errorFlag: errorFlag });
+        res.json({ errors: errors, errorFlag: true });
       } else {
         await database.addZone(zone);
 
@@ -285,149 +282,118 @@ router.get("/deleteMonster", async (req, res) => {
   }
 });
 
-// Falta esto (se ocupa nico)
-// Call to render the Monsters Form 1st step to the creation or edit of Monsters
-router.get("/formMonster", async (req, res) => {
-  const zoneId = req.query.zoneId;
-  const monsterId = req.query.monsterId;
+// /verifyMonster
+router.post(
+  "/verifyMonster",
+  upload.single("formDetailsMonsterImage"),
+  async (req, res) => {
+    let image = req?.file?.filename ? req.file.filename : DEFAULT_IMAGE;
+    let monster = buildMonster(req, image);
+    let zoneId = req.body.formDetailsZoneId;
+    let monsterId = req.body.formDetailsMonsterId;
 
-  if ((await database.zoneExists(zoneId)) === false) {
-    res.render("generalReturn.html", {
-      headerTitle: "Error",
-      message: "La zona no existe!",
-      destinationLink: "/",
-      destination: "Home",
-    });
-    //
-  } else {
-    if (!monsterId) {
-      renderMonsterForm(res, zone);
-      //
-    } else {
-      const monster = await database.getMonster(zoneId, monsterId);
+    let { errors, errorFlag } = verifyMonsterValues(monster);
 
-      if (!monster) {
-        res.render("generalReturn.html", {
-          headerTitle: "Error",
-          message: "El monstruo no existe!",
-          destinationLink: `./details?id=${zoneId}`,
-          destination: "Zona",
+    if (monsterId != "") // we got an id from a monster to update
+    {
+      console.log("test1");
+      let DBMonster = await database.getMonster(zoneId, monsterId);
+
+      if (DBMonster === null) {
+        //the provided zone doesn't exist
+        errors.others = "El monstruo NO existe";
+        res.json({
+          errors: errors,
+          errorFlag: true,
+          monsterHTML: "",
+          embeddFlag: true,
         });
-        //
       } else {
-        const zone = await database.getZone(zoneId);
+        let { errorName, errorFlagName } = await verifyMonsterUniqueName(
+          monster.name,
+          zoneId,
+          DBMonster.name,
+        );
 
-        renderMonsterForm(res, zone, monster);
-      }
-    }
-  }
-});
+        if (errorFlagName) errors.name = errorName;
 
-// Falta esto  (se ocupa nico)
-// /newMonster
-router.post(
-  "/newMonster",
-  upload.single("formDetailsMonsterImage"),
-  async (req, res) => {
-    const zoneId = req.query.id;
-    let zone = await database.getZone(zoneId);
-    let zoneName = zone.name;
-
-    let monster = buildMonster(req, req?.file?.filename);
-    monster.habitat = zoneName;
-
-    let errorMessage = await verifyMonsterValues(monster, zoneId);
-
-    if (errorMessage === "") {
-      await database.addMonster(zoneId, monster);
-
-      console.log(await database.getMonster(monster._id));
-      console.log(monster._id);
-      //render the template html
-      res.render(
-        "monsterCards.html",
-        {
-          zone: { _id: zoneId }, //each monster needs their zone id to do actions
-          monsters: addEditOptionsToMonster([monster]),
-          getRanks,
-          getDifficulty,
-          getMinSize,
-          getMaxSize,
-        },
-        // Adding this third parameter prevents the window from reloading to "load" the template
-        // and turns "monsterCards.html" into a String already rendered with Mustache
-        // html = "monsterCards.html"
-        (error, monsterCardsHTML) => {
-          if (error)
-            return res
-              .status(500)
-              .json({ error: "No se pudo generar la card" });
+        if (errorFlagName || errorFlag) {
+          //we got an error
           res.json({
-            html: monsterCardsHTML.trim(),
-            count: (zone.monsters?.length ?? 0) + 1,
+            errors: errors,
+            errorFlag: true,
+            monsterHTML: "",
+            embeddFlag: true,
           });
-        },
-      );
-      //
+        } else {
+          if (!req?.file?.filename)
+            monster.image = req.body.formMonsterOldImage;
+          //monster.habitat = DBMonster.habitat;
+
+          await database.updateMonster(zoneId, monsterId, monster);
+
+          res.render(
+            "monsterCards.html",
+            {
+              zone: { _id: zoneId }, //each monster needs their zone id to do actions
+              monsters: addEditOptionsToMonster([monster]),
+              getRanks,
+              getDifficulty,
+              getMinSize,
+              getMaxSize,
+            }, // si ponemos otro parametro, genera la plantilla y no lo devuelve directamente
+            (error, monsterHTML) => {
+              res.json({
+                errors: errors,
+                errorFlag: false,
+                monsterHTML: monsterHTML,
+                embeddFlag: true,
+              });
+            },
+          );
+        }
+      }
     } else {
-      return res.status(400).json({ error: errorMessage });
-    }
-  },
-);
-
-// Falta esto  (se ocupa nico)
-// /updateMonster
-router.post(
-  "/updateMonster",
-  upload.single("formDetailsMonsterImage"),
-  async (req, res) => {
-    const zoneId = req.query.zoneId;
-    const monsterId = req.query.monsterId;
-
-    let oldMonster = await database.getMonster(zoneId, monsterId);
-
-    let oldImage = oldMonster.image;
-
-    if (req?.file?.filename) oldImage = req?.file?.filename;
-
-    let newMonster = buildMonster(req, oldImage);
-    newMonster.habitat = oldMonster.habitat;
-
-    let errorMessage = await verifyMonsterValues(
-      newMonster,
-      zoneId,
-      oldMonster.name,
-    );
-
-    if (errorMessage === "") {
-      await database.updateMonster(zoneId, monsterId, newMonster);
-
-      res.render(
-        "monsterCards.html",
-        {
-          zone: { _id: zoneId }, // monsterCard needs the zone._id
-          monsters: addEditOptionsToMonster([newMonster]),
-          getRanks,
-          getDifficulty,
-          getMinSize,
-          getMaxSize,
-        },
-        (error, monsterCardsHTML) => {
-          if (error)
-            return res
-              .status(500)
-              .json({ error: "No se pudo generar la card" });
-          res.json({ html: monsterCardsHTML.trim() });
-        },
+      let { errorName, errorFlagName } = await verifyMonsterUniqueName(
+        monster.name,
+        zoneId,
       );
-      //
-    } else {
-      res.render("generalReturn.html", {
-        headerTitle: "Error",
-        message: `Error : ${errorMessage}`,
-        destinationLink: "/details?id=" + zoneId,
-        destination: "Zona",
-      });
+
+      if (errorFlagName) {
+        errors.name = errorName;
+        errorFlag = true;
+      }
+
+      if (errorFlag || errorFlagName) {
+        res.json({
+          errors: errors,
+          errorFlag: true,
+          monsterHTML: "",
+          embeddFlag: false,
+        });
+      } else {
+        await database.addMonster(zoneId, monster);
+
+        res.render(
+          "monsterCards.html",
+          {
+            zone: { _id: zoneId }, //each monster needs their zone id to do actions
+            monsters: addEditOptionsToMonster([monster]),
+            getRanks,
+            getDifficulty,
+            getMinSize,
+            getMaxSize,
+          }, // si ponemos otro parametro, genera la plantilla y no lo devuelve directamente
+          (error, monsterHTML) => {
+            res.json({
+              errors: errors,
+              errorFlag: false,
+              monsterHTML: monsterHTML,
+              embeddFlag: false,
+            });
+          },
+        );
+      }
     }
   },
 );
@@ -475,7 +441,7 @@ router.get("/search", async (req, res) => {
 // /filter
 router.get("/filter/:filter", async (req, res) => {
   const filter = req.params.filter.toString();
-console.log(filter)
+  console.log(filter);
   let zones = null;
   let headerTitle = null;
   let filterD = null;

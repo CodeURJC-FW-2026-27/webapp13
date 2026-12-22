@@ -1,3 +1,9 @@
+const NAME_MIN_LENGTH = 3;
+const NAME_MAX_LENGTH = 100;
+
+const INFO_MIN_LENGTH = 3;
+const INFO_MAX_LENGTH = 600;
+
 const modal = new bootstrap.Modal("#modal");
 const modalText = document.getElementById("messageModalText");
 const modalAcceptButton = document.getElementById("modalAcceptButton");
@@ -29,11 +35,285 @@ function displayButton(button, action) {
   button.onclick = action;
 }
 
+let errors = {};
+
+let timeoutName,
+  timeoutDifficulty,
+  timeoutRanks,
+  timeoutSpecies,
+  timeoutElement,
+  timeoutEffects,
+  timeoutWeaknesses,
+  timeoutResistances,
+  timeoutSize,
+  timeoutInformation;
+
+function addListeners(element) {
+  element.querySelector(`[name="name"]`).addEventListener("input", function () {
+    clearTimeout(timeoutName); // cancel previous pending call
+
+    timeoutName = setTimeout(() => {
+      verifyName(element);
+    }, 500);
+  });
+
+  element.querySelectorAll(`[name="difficulty"]`).forEach((input) =>
+    input.addEventListener("change", function () {
+      clearTimeout(timeoutDifficulty); // cancel previous pending call
+
+      timeoutDifficulty = setTimeout(() => {
+        verifyDifficulty(element);
+      }, 500);
+    }),
+  );
+
+  element.querySelectorAll(`[name="ranks"]`).forEach((input) =>
+    input.addEventListener("change", function () {
+      clearTimeout(timeoutRanks); // cancel previous pending call
+
+      timeoutRanks = setTimeout(() => {
+        verifyRanks(element);
+      }, 500);
+    }),
+  );
+
+  element
+    .querySelector(`[name="species"]`)
+    .addEventListener("input", function () {
+      clearTimeout(timeoutSpecies); // cancel previous pending call
+
+      timeoutSpecies = setTimeout(() => {
+        verifySpecies(element);
+      }, 500);
+    });
+
+  element
+    .querySelector(`[name="element"]`)
+    .addEventListener("input", function () {
+      clearTimeout(timeoutElement); // cancel previous pending call
+
+      timeoutElement = setTimeout(() => {
+        verifyElement(element);
+      }, 500);
+    });
+
+  element
+    .querySelector(`[name="effects"]`)
+    .addEventListener("input", function () {
+      clearTimeout(timeoutEffects); // cancel previous pending call
+
+      timeoutEffects = setTimeout(() => {
+        verifyEffects(element);
+      }, 500);
+    });
+
+  element
+    .querySelector(`[name="weakness"]`)
+    .addEventListener("input", function () {
+      clearTimeout(timeoutWeakness); // cancel previous pending call
+
+      timeoutWeakness = setTimeout(() => {
+        verifyWeakness(element);
+      }, 500);
+    });
+
+  element
+    .querySelector(`[name="resistances"]`)
+    .addEventListener("input", function () {
+      clearTimeout(timeoutResistances); // cancel previous pending call
+
+      timeoutResistances = setTimeout(() => {
+        verifyResistances(element);
+      }, 500);
+    });
+
+  element
+    .querySelector(`[name="minSize"]`)
+    .addEventListener("input", function () {
+      clearTimeout(timeoutSize); // cancel previous pending call
+
+      timeoutSize = setTimeout(() => {
+        verifySize(element);
+      }, 500);
+    });
+
+  element
+    .querySelector(`[name="maxSize"]`)
+    .addEventListener("input", function () {
+      clearTimeout(timeoutSize); // cancel previous pending call
+
+      timeoutSize = setTimeout(() => {
+        verifySize(element);
+      }, 500);
+    });
+
+  element
+    .querySelector(`[name="information"]`)
+    .addEventListener("input", function () {
+      clearTimeout(timeoutInformation); // cancel previous pending call
+
+      timeoutInformation = setTimeout(() => {
+        verifyInformation(element);
+      }, 500);
+    });
+}
+
+addListeners(document.getElementById("formMonsterId"));
+
+monstersList.querySelectorAll(`[class="card"]`).forEach((element) => {
+  addListeners(element);
+});
+
+function verifyName(element) {
+  const nameInput = element.querySelector(`[name="name"]`).value;
+  const nameError = element.querySelector(`[data-error-for="name"]`);
+  let message = "";
+
+  if (nameInput === "") message = "El nombre es obligatorio!";
+  else if (nameInput[0] !== nameInput[0].toUpperCase())
+    message = "La primera letra del nombre tiene que estar en mayuscula!";
+  else if (
+    nameInput.length < NAME_MIN_LENGTH ||
+    nameInput.length > NAME_MAX_LENGTH
+  )
+    message = `El nombre no coincide con la longitud pedida! (Entre ${NAME_MIN_LENGTH} y ${NAME_MAX_LENGTH})`;
+
+  if (message) nameError.innerHTML = message;
+  else nameError.innerHTML = "";
+}
+
+function verifyDifficulty(element) {
+  const difficultyInput = element.querySelector(`[name="difficulty"]:checked`);
+  const difficultyError = element.querySelector(
+    `[data-error-for="difficulty"]`,
+  );
+  let message = "";
+
+  const difficulty = difficultyInput ? Number(difficultyInput.value) : 0;
+  if (difficulty < 1 || difficulty > 5)
+    message = "La dificultad es obligatoria!";
+
+  if (message) difficultyError.innerHTML = message;
+  else difficultyError.innerHTML = "";
+}
+
+function verifyRanks(element) {
+  const ranksInput = element.querySelector(`[name="ranks"]:checked`);
+  const ranksError = element.querySelector(`[data-error-for="ranks"]`);
+  let message = "";
+
+  if (!ranksInput) message = "Elige al menos una categoria!";
+
+  if (message) ranksError.innerHTML = message;
+  else ranksError.innerHTML = "";
+}
+
+function verifySpecies(element) {
+  const speciesInput = element.querySelector(`[name="species"]`).value;
+  const speciesError = element.querySelector(`[data-error-for="species"]`);
+  let message = "";
+
+  if (speciesInput === "") message = "La especie es obligatoria!";
+
+  if (message) speciesError.innerHTML = message;
+  else speciesError.innerHTML = "";
+}
+
+function verifyElement(element) {
+  const elementInput = element.querySelector(`[name="element"]`).value;
+  const elementError = element.querySelector(`[data-error-for="elements"]`);
+  let message = "";
+
+  if (elementInput === "") message = "El elemento es obligatorio!";
+
+  if (message) elementError.innerHTML = message;
+  else elementError.innerHTML = "";
+}
+
+function verifyEffects(element) {
+  const effectsInput = element.querySelector(`[name="effects"]`).value;
+  const effectsError = element.querySelector(`[data-error-for="effects"]`);
+  let message = "";
+
+  if (effectsInput === "") message = "El efecto es obligatorio!";
+
+  if (message) effectsError.innerHTML = message;
+  else effectsError.innerHTML = "";
+}
+
+function verifyWeakness(element) {
+  const weaknessInput = element.querySelector(`[name="weakness"]`).value;
+  const weaknessError = element.querySelector(`[data-error-for="weaknesses"]`);
+  let message = "";
+
+  if (weaknessInput === "") message = "La debilidad es obligatoria!";
+
+  if (message) weaknessError.innerHTML = message;
+  else weaknessError.innerHTML = "";
+}
+
+function verifyResistances(element) {
+  const resistancesInput = element.querySelector(`[name="resistances"]`).value;
+  const resistancesError = element.querySelector(
+    `[data-error-for="resistances"]`,
+  );
+  let message = "";
+
+  if (resistancesInput === "") message = "La resistencia es obligatoria!";
+
+  if (message) resistancesError.innerHTML = message;
+  else resistancesError.innerHTML = "";
+}
+
+function verifySize(element) {
+  const minInput = element.querySelector(`[name="minSize"]`).valueAsNumber;
+  const maxInput = element.querySelector(`[name="maxSize"]`).valueAsNumber;
+  const sizeError = element.querySelector(`[data-error-for="size"]`);
+  let message = "";
+
+  if (Number.isNaN(minInput) || Number.isNaN(maxInput))
+    message = "El tamaño minimo y maximo son obligatorios!";
+  else if (minInput > maxInput)
+    message = "El tamaño minimo no puede ser mayor que el maximo!";
+
+  if (message) sizeError.innerHTML = message;
+  else sizeError.innerHTML = "";
+}
+
+function verifyInformation(element) {
+  const informationInput = element.querySelector(`[name="information"]`).value;
+  const informationError = element.querySelector(
+    `[data-error-for="information"]`,
+  );
+  let message = "";
+
+  if (informationInput === "") message = "La informacion es obligatoria!";
+  else if (
+    informationInput.length < INFO_MIN_LENGTH ||
+    informationInput.length > INFO_MAX_LENGTH
+  )
+    message = `La descripcion no coincide con la longitud pedida! (Entre ${INFO_MIN_LENGTH} y ${INFO_MAX_LENGTH})`;
+
+  if (message) informationError.innerHTML = message;
+  else informationError.innerHTML = "";
+}
+
 //Makes the desired Card to be Editable
 async function convertCardToEditForm(button) {
   const card = button.closest(".card"); // pilla el elmento padre del boton
-  //card.querySelector(".monster-error").style.display = "none";
+
   setCardEditMode(card, true);
+}
+
+// button cancel reverts the changes on the card
+function cancelEditMonster(button) {
+  const form = button.closest("form");
+  const card = form.querySelector(".card");
+
+  restoreSavedImage(card); //Restauramos la imagen antigua del monstruo
+  form.reset(); //Limpiar el formulario
+
+  setCardEditMode(card, false); // Mostramos los valores no editoable y escondemos inputs
 }
 
 function setCardEditMode(card, isEditing) {
@@ -87,53 +367,88 @@ async function deleteZone(deleteButton) {
   }, 700);
 }
 
-//Falta esto
-async function submitMonsterEdit(event) {
+function showMonsterErrors(form, errorsVar) {
+  // to verify in ALL the monster cards
+  let errorsHTML = form.querySelectorAll("[data-error-for]");
+
+  errorsHTML.forEach((element) => {
+    // for each element, we check if theres an error of that category and write it
+    if (errorsVar[element.dataset.errorFor])
+      // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors
+
+      element.innerHTML = errorsVar[element.dataset.errorFor]; // we can use object[string] to get the string name property, like object.name
+    else element.innerHTML = "";
+  });
+}
+
+async function verifyMonsterValuesInServer(formData) {
+  const response = await fetch(`/verifyMonster`, {
+    method: "POST",
+    body: formData,
+  });
+
+  let { errors, errorFlag, monsterHTML, embeddFlag } = await response.json();
+
+  return {
+    errors: errors,
+    errorFlag: errorFlag,
+    monsterHTML: monsterHTML,
+    embeddFlag: embeddFlag,
+  };
+}
+
+async function submitMonster(event) {
   event.preventDefault();
+
   const form = event.target;
-  const card = form.querySelector(".card");
-  const errorBox = card.querySelector(".monster-error");
+  const monsterFormData = new FormData(form);
 
-  //"Creacion" del spinner
-  const detailsDiv = document.getElementById("detailsDiv");
-  const loadingBox = document.getElementById("loadingBox");
-  const p = document.getElementById("p-loading"); //Texto informativo para el usuario
-  p.innerHTML = "Guardando los cambios"; //Texto informativo para el usuario
+  p.innerHTML = "Guardando los cambios";
 
-  const formData = new FormData(form); // antes de bloquear el formulario
-  form.inert = true; // nada se puede tocar del formulario mientras se envía
+  displaySpinner();
 
-  //"Mostrar" el spinner
-  loadingBox.style.display = "block"; //show Spinner
-  detailsDiv.style.display = "none"; //hide Details
-
-  errorBox.style.display = "none"; //esconder caja de notificaion de errores
+  let { errors, errorFlag, monsterHTML, embeddFlag } =
+    await verifyMonsterValuesInServer(monsterFormData);
 
   try {
-    const response = await fetch(form.action, {
-      method: "POST",
-      body: formData,
-    });
-    const result = await response.json().catch(() => ({}));
+    setTimeout(() => {
+      if (errorFlag) {
+        let alertMessage = "Hay errores en el formulario, compruebelos!<br>";
 
-    if (!response.ok) {
-      throw new Error(
-        result.error || `Error del servidor (${response.status})`,
-      );
-    }
+        for (const property in errors) {
+          if (property == "others")
+            alertMessage += "Errores que no son del formulario: ";
+          alertMessage += `${errors[property]}<br>`;
+        }
 
-    //Manipulationg the DOM.
-    // The Card of the updated monster(inputs included) will substitute the OLD Card
-    //result = updatedMonster, form = the Old Monster HTML card
-    form.innerHTML = result.html;
+        displayButton(modalCloseButton, () => {
+          modal.hide();
+          document.getElementById("formMonsterId").scrollIntoView();
+        });
+        hideButton(modalAcceptButton);
+
+        modalText.innerHTML = alertMessage;
+        modal.show();
+        showMonsterErrors(form, errors);
+      } else {
+        displayButton(modalAcceptButton, () => modal.hide());
+        hideButton(modalCloseButton);
+
+        modalText.innerHTML = "No ha habido ningun error!";
+        modal.show();
+
+        form.reset();
+
+        if (embeddFlag) {
+          form.innerHTML = monsterHTML;
+          addListeners(form);
+        } else monstersList.insertAdjacentHTML("beforeend", monsterHTML);
+      }
+
+      hideSpinner();
+    }, 600);
   } catch (error) {
-    // Remain hidden
-    errorBox.textContent = error.message;
-    errorBox.style.display = "block";
-  } finally {
-    loadingBox.style.display = "none"; //show Spinner
-    detailsDiv.style.display = "block"; //hide Details
-    form.inert = false; //form is back to be editable
+    console.log(error);
   }
 }
 
@@ -185,80 +500,6 @@ async function deleteMonster(deleteButton) {
     //1 because it's stupid
     monstersList.innerHTML = "No monsters found.";
   }
-}
-
-//Falta esto
-async function submitMonster(event) {
-  event.preventDefault();
-  const form = event.target;
-
-  //Necesitamos el id de la zona y su nombre para la creacion del monstruo
-  const zoneId = form.getAttribute("data-idZone");
-  const nameZone = form.getAttribute("data-nameZone");
-  const action = form.querySelector('[name="formIndexAction"]').value;
-
-  //Contruyo un FormData del monstruo que pasare al servidor
-  const monsterFormData = new FormData(form);
-  const errorBox = document.getElementById("formError"); //Linea sin utilidad, para la gestion de errores
-  const formZone = document.getElementById("detailsDiv"); //El formulario de crear Monstruo
-
-  //spinner
-  displaySpinner();
-
-  formZone.style.display = "none"; //Hide Form newMonsters
-  p.innerHTML = "Añadiendo el monstruo a la zona: " + nameZone;
-
-  setTimeout(async () => {
-    try {
-      //
-      ///     Error management on client are still missing
-      //
-      //Send monster to Server
-      let response = await fetch(action, {
-        method: "POST",
-        body: monsterFormData,
-      });
-      //to this point new Zone is created, now we redirect the User
-      const result = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(
-          result.error || `Error del servidor (${response.status})`,
-        );
-      }
-
-      if (result.count === 1) monstersList.innerHTML = ""; // quita "<p>No monsters found</p>."
-      monstersList.insertAdjacentHTML("beforeend", result.html); //luego añade el nuevo monstruo al html
-
-      //Clean the Form inputs
-      form.reset();
-    } catch (error) {
-      errorBox.textContent = error.message;
-      errorBox.style.display = "block";
-    } finally {
-      loadingBox.style.display = "none"; //hide Spinner
-      formZone.style.display = "block"; //show Form
-    }
-  }, 500);
-}
-
-//Funcion INUTIL
-function addMonsterToHTML(monster, monsterList) {
-  let output = Mustache.render(templateMonsterCard, monster);
-  monsterList.innerHTML += output;
-}
-
-// button cancel reverts the changes on the card
-function cancelEditMonster(button) {
-  const form = button.closest("form");
-  const card = form.querySelector(".card");
-
-  restoreSavedImage(card); //Restauramos la imagen antigua del monstruo
-  form.reset(); //Limpiar el formulario
-
-  //card.querySelector(".monster-error").style.display = "none"; //Esconder la caja de notificacion de error
-
-  setCardEditMode(card, false); // Mostramos los valores no editoable y escondemos inputs
 }
 
 // Falta mirar como va esto de la imagen, poner el drop zone y su puta madre

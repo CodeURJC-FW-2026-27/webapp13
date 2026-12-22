@@ -60,7 +60,7 @@ export async function updateZone(zoneId, updatedZone) {
       $set: {
         name: updatedZone.name,
         difficulty: updatedZone.difficulty,
-        ranks: updateupdatedZoneZone.ranks,
+        ranks: updatedZone.ranks,
         image: updatedZone.image,
         enviroment: updatedZone.enviroment,
         temperature: updatedZone.temperature,
@@ -149,7 +149,12 @@ export async function getZonesPage(page, pageSize) {
 } // get the zones per page
 
 export async function getZonesByScroll(index, limit, filter) {
-  return await zones.find(filter).sort({ _id: 1 }).skip(index).limit(limit).toArray();
+  return await zones
+    .find(filter)
+    .sort({ _id: 1 })
+    .skip(index)
+    .limit(limit)
+    .toArray();
 }
 export async function getZonesCount() {
   return await zones.countDocuments();

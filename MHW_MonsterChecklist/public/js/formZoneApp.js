@@ -37,10 +37,6 @@ function displayButton(button, action) {
 
 let errors = {};
 
-function doesErrorsExist() {
-  return Object.keys(errors).length != 0;
-}
-
 let timeoutName,
   timeoutDifficulty,
   timeoutEnviroment,

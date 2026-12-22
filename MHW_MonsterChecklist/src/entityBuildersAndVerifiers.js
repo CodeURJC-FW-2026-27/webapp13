@@ -9,6 +9,9 @@ const ENV_MAX_LENGTH = 100;
 const DESC_MIN_LENGTH = 3;
 const DESC_MAX_LENGTH = 100;
 
+const INFO_MIN_LENGTH = 3;
+const INFO_MAX_LENGTH = 600;
+
 //function to build a new Zone object from the form data (can use to update or create a new Zone)
 export function buildZone(req, image) {
   const name = req.body.formIndexName.toString();
@@ -47,6 +50,7 @@ export function buildMonster(req, newImage) {
   const effects = [req.body.effects];
   const weaknesses = [req.body.weakness];
   const resistances = [req.body.resistances];
+  const habitat = req.body.habitat;
   const minSize = parseFloat(req.body.minSize);
   const maxSize = parseFloat(req.body.maxSize);
   const information = req.body.information.toString();
@@ -61,6 +65,7 @@ export function buildMonster(req, newImage) {
     effects: effects,
     weaknesses: weaknesses,
     resistances: resistances,
+    habitat: habitat,
     minSize: minSize,
     maxSize: maxSize,
     information: information,
@@ -114,41 +119,70 @@ export async function verifyZoneUniqueName(name, oldName = "") {
   return { errorName: error, errorFlagName: error !== "" };
 }
 
-//Verify if the Monster Values are correct, returns an error message to display or an empty string if everything is correct
-export async function verifyMonsterValues(monster, zoneId, oldName = null) {
-  if (!monster.name) return "El nombre es obligatorio!";
-  if (monster.name[0] !== monster.name[0].toUpperCase())
-    return "La primera letra del nombre tiene que estar en mayuscula!";
-
-  if (monster.name.length < 3 || monster.name.length > 100)
-    return "El nombre no coincide con la longitud pedida!";
-
+export async function verifyMonsterUniqueName(
+  monsterName,
+  zoneId,
+  oldName = "",
+) {
+  let error = "";
   const monsterNames = await database.getMonsterNames(zoneId);
 
   if (
     monsterNames &&
-    monsterNames.includes(monster.name) &&
-    monster.name !== oldName
+    monsterNames.includes(monsterName) &&
+    monsterName !== oldName
+  ) {
+    error = "El nombre tiene que ser unico!";
+  }
+
+  return { errorName: error, errorFlagName: error !== "" };
+}
+
+//Verify if the Monster Values are correct, returns an error message to display or an empty string if everything is correct
+export function verifyMonsterValues(monster) {
+  let errors = {};
+
+  if (!monster.name) errors.name = "El nombre es obligatorio!";
+  else if (monster.name[0] !== monster.name[0].toUpperCase())
+    errors.name = "La primera letra del nombre tiene que estar en mayuscula!";
+  else if (
+    monster.name.length < NAME_MIN_LENGTH ||
+    monster.name.length > NAME_MAX_LENGTH
   )
-    return "El nombre tiene que ser unico!";
+    errors.name = `El nombre no coincide con la longitud pedida! (Entre ${NAME_MIN_LENGTH} y ${NAME_MAX_LENGTH})`;
 
   if (!monster.difficulty || monster.difficulty < 1 || monster.difficulty > 5)
-    return "La dificultad es obligatoria!";
-  if (!monster.ranks.some(Boolean)) return "Elige al menos una categoria!"; //some(Boolean) - if it has at least 1 Boolean value
-  if (!monster.image) return "La imagen es obligatoria!";
-  if (!monster.species) return "La especie es obligatoria!";
-  if (!monster.elements[0]) return "El elemento es obligatorio!";
-  if (!monster.effects[0]) return "El efecto es obligatorio!";
-  if (!monster.weaknesses[0]) return "La debilidad es obligatoria!";
-  if (!monster.resistances[0]) return "La resistencia es obligatoria!";
-  if (!monster.habitat) return "El hábitat es obligatorio!";
+    errors.difficulty = "La dificultad es obligatoria!";
+
+  if (!monster.ranks.some(Boolean))
+    errors.ranks = "Elige al menos una categoria!";
+
+  if (!monster.species) errors.species = "La especie es obligatoria!";
+
+  if (!monster.elements[0]) errors.elements = "El elemento es obligatorio!";
+
+  if (!monster.effects[0]) errors.effects = "El efecto es obligatorio!";
+
+  if (!monster.weaknesses[0])
+    errors.weaknesses = "La debilidad es obligatoria!";
+
+  if (!monster.resistances[0])
+    errors.resistances = "La resistencia es obligatoria!";
+
+  if (!monster.habitat) errors.habitat = "El hábitat es obligatorio!";
+
   if (Number.isNaN(monster.minSize) || Number.isNaN(monster.maxSize))
-    //isNan - verifify if they are not numbers (NAN) so i can return an error
-    return "El tamaño minimo y maximo son obligatorios!";
-  if (monster.minSize > monster.maxSize)
-    return "El tamaño minimo no puede ser mayor que el maximo!";
-  if (!monster.information) return "La informacion es obligatoria!";
-  if (monster.information.length < 3 || monster.information.length > 600)
-    return "La descripcion no coincide con la longitud pedida!";
-  return "";
+    errors.size = "El tamaño minimo y maximo son obligatorios!";
+  else if (monster.minSize > monster.maxSize)
+    errors.size = "El tamaño minimo no puede ser mayor que el maximo!";
+
+  if (!monster.information)
+    errors.information = "La informacion es obligatoria!";
+  else if (
+    monster.information.length < INFO_MIN_LENGTH ||
+    monster.information.length > INFO_MAX_LENGTH
+  )
+    errors.information = `La descripcion no coincide con la longitud pedida! (Entre ${INFO_MIN_LENGTH} y ${INFO_MAX_LENGTH})`;
+
+  return { errors: errors, errorFlag: Object.keys(errors).length != 0 };
 }

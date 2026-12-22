@@ -2,15 +2,15 @@
 <div class="container">
 
   <div class="row" id="detailsFormDiv">
-    <!---New monster form-->                                <!---????-->
-    <form id="formMonsterId" onsubmit="submitMonster(event)" data-idZone="{{zone._id}}" 
-      data-nameZone="{{zone.name}}">
+    <!---New monster form-->                                
+    <form id="formMonsterId" onsubmit="submitMonster(event)">
       <!--Name-->
       <div class="form-group formDiv">
         <label for="formDetailsName">Nombre</label>
         <input name="name" value="{{monster.name}}" type="text" class="form-control" id="formDetailsName"
           placeholder="Introduce el nombre de la criatura" required minlength="3" maxlength="100" pattern="[A-Z].*" />
-      </div>
+       <p class="text-danger mb-0" data-error-for="name"></p>
+        </div>
 
       <!--Dificulty-->
       <div class="form-group formDiv">
@@ -29,6 +29,7 @@
           </div>
           {{/difficultyOptions}}
         </div>
+        <p class="text-danger mb-0" data-error-for="difficulty"></p>
       </div>
 
       <!--Categories-->
@@ -53,6 +54,7 @@
             {{#monster.ranks.2}}checked{{/monster.ranks.2}} />
           <label for="formDetailsCategorias3">Master Rank</label>
         </div>
+        <p class="text-danger mb-0" data-error-for="ranks"></p>
       </div>
 
       <!--Image-->
@@ -62,7 +64,7 @@
           {{#isEdit}}(Actual: {{monster.image}}){{/isEdit}}
         </label>
         <input type="file" class="form-control" id="formDetailsMonsterImage" accept="image/*"
-          name="formDetailsMonsterImage" {{#imageRequired}}required{{/imageRequired}} />
+          name="formDetailsMonsterImage" />
       </div>
 
       <!--Species-->
@@ -74,6 +76,7 @@
           <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
           {{/speciesOptions}}
         </select>
+        <p class="text-danger mb-0" data-error-for="species"></p>
       </div>
 
       <!--Monster Element-->
@@ -84,6 +87,7 @@
           <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
           {{/elementOptions}}
         </select>
+         <p class="text-danger mb-0" data-error-for="elements"></p>
       </div>
 
       <!--Monster Status-->
@@ -95,6 +99,7 @@
           <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
           {{/effectOptions}}
         </select>
+         <p class="text-danger mb-0" data-error-for="effects"></p>
       </div>
 
       <!--Monster Weaknesses-->
@@ -105,6 +110,7 @@
           <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
           {{/weaknessOptions}}
         </select>
+        <p class="text-danger mb-0" data-error-for="weaknesses"></p>
       </div>
 
       <!--Monster Resistance-->
@@ -115,6 +121,7 @@
           <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
           {{/resistanceOptions}}
         </select>
+         <p class="text-danger mb-0" data-error-for="resistances"></p>
       </div>
 
       <!--Monster Size-->
@@ -132,6 +139,7 @@
               required />
           </div>
         </div>
+        <p class="text-danger mb-0" data-error-for="size"></p>
       </div>
 
       <!--Monster Description-->
@@ -139,8 +147,8 @@
         <label for="formMonsterDescription" class="formButtonLabel">Informacion</label>
         <textarea name="information" class="form-control" id="formMonsterDescription" required minlength="3"
           maxlength="600">{{monster.information}}</textarea>
+          <p class="text-danger mb-0" data-error-for="information"></p>
       </div>
-      <div id="formError" class="alert alert-danger" role="alert" hidden></div>
 
       <div class="formButtonLabel formDiv">
         <button type="submit" class="btn btn-primary" value="edit">
@@ -149,7 +157,11 @@
         <a class="btn btn-primary" href="{{cancelLink}}">Cancelar</a>
       </div>
 
-      <input type="hidden" name="formIndexAction" value="{{ formAction }}" />
+      <input type="hidden" name="habitat" value="{{zone.name}}" />
+      <input type="hidden" name="formDetailsZoneId" value="{{ zone._id }}" />
+      <input type="hidden" name="formDetailsMonsterId" value="" />
+      <input type="hidden" name="formMonsterOldImage" value="{{ image }}" />
+      
     </form>
   </div>
 </div>
