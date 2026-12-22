@@ -71,10 +71,12 @@ async function loadMoreZones() {
 
       let filterinUrl=location.pathname;
       let filterValue=new URLSearchParams(location.search);
-     filter=filterinUrl.split("/").filter(Boolean);
-     filter=filter[1]
+      filter=filterinUrl.split("/").filter(Boolean);
+
+     if (filter.length===1) filter=filter[0]; //we are in the search route
+     else filter=filter[1]  //we are in the filters route
      let value;
-  
+      
       switch (filter) {
         
 
@@ -92,7 +94,11 @@ async function loadMoreZones() {
            value = parseInt(filterValue.get("temperature"))
            filterD = { temperature: value };
            break;
-
+          
+           case "search":
+            value = filterValue.get("zoneName");
+            filterD = {name:value};
+            break;
            case undefined:
            filterD = undefined;
            break;

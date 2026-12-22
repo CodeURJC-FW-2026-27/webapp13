@@ -9,7 +9,7 @@ const client = new MongoClient("mongodb://localhost:27017"); //Local conexion wi
 const db = client.db("MonsterHunter"); //Data base name
 
 export const zones = db.collection("Zones"); //Document with the Zones (named "zones")
-await zones.createIndex({ name: "text" }); //Creates an index (to get the names faster)
+await zones.createIndex({ name: 1 }); //Creates an index (to get the names faster)
 export const UPLOADS_FOLDER = "./uploads"; //Where to save the uploaded data (photos)
 
 //const fs = require("fs/promises"); // para borrar fotos??
@@ -60,6 +60,7 @@ export async function updateZone(zoneId, updatedZone) {
       $set: {
         name: updatedZone.name,
         difficulty: updatedZone.difficulty,
+        ranks: updatedZone.ranks,
         ranks: updatedZone.ranks,
         image: updatedZone.image,
         enviroment: updatedZone.enviroment,
@@ -148,7 +149,10 @@ export async function getZonesPage(page, pageSize) {
   return await zones.find().skip(page).limit(pageSize).toArray();
 } // get the zones per page
 
-export async function getZonesByScroll(index, limit, filter) {
+export async function getZonesByScroll(index, limit, filter, key) {
+  if (key === "name") {
+    filter = { name: { $regex: ".*" + filter.name + ".*", $options: "i" } };
+  }
   return await zones
     .find(filter)
     .sort({ _id: 1 })
@@ -160,13 +164,14 @@ export async function getZonesCount() {
   return await zones.countDocuments();
 } // get how many zones they are
 
-export async function searchZonesByName(nameInput, page, pageSize) {
-  const filter = { $text: { $search: nameInput } };
-
+//WIP
+export async function searchZonesByName(index, limit, nameInput) {
+  const filter = { name: { $regex: ".*" + nameInput + ".*", $options: "i" } };
   return await zones
     .find(filter)
-    .skip((page - 1) * pageSize)
-    .limit(pageSize)
+    .sort({ _id: 1 })
+    .skip(index)
+    .limit(limit)
     .toArray();
 }
 
@@ -177,6 +182,11 @@ export async function countZonesByName(nameInput) {
 
 // Filter operations
 
-export async function getZonesWithFilter(filter) {
-  return await zones.find(filter).toArray();
+export async function getZonesWithFilter(index, limit, filter) {
+  return await zones
+    .find(filter)
+    .sort({ _id: 1 })
+    .skip(index)
+    .limit(limit)
+    .toArray();
 }

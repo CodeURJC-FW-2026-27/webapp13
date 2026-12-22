@@ -186,3 +186,7 @@ export function verifyMonsterValues(monster) {
 
   return { errors: errors, errorFlag: Object.keys(errors).length != 0 };
 }
+
+export function verifySearchBarTerm(term){
+  return term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}

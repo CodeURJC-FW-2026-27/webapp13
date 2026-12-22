@@ -115,5 +115,167 @@
     "enviroment": "Lifeless terrain, Multi-layered area, Rocky terrain, Shed Xeno'jiiva hide, High bioenergy concentration, Open combat areas",
     "temperature": 1,
     "description": "El Valle Recóndito es una zona de varios niveles situada en lo más profundo de las Tierras Destino, completamente desprovista de vida. Es el nido de Safi'jiiva y en él abundan los restos de piel mudada de Xeno'jiiva, en un escenario aislado y cargado de bioenergía."
+  },
+  {
+    "name": "End Of Line",
+    "difficulty": 4,
+    "ranks": [true, false, false],
+    "image": "MHW-Everstream.jpg",
+    "enviroment": "Defensive structures, Artillery positions, Large open areas",
+    "temperature": 2,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Polono",
+    "difficulty": 4,
+    "ranks": [false, true, false],
+    "image": "MHW-Everstream.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures",
+    "temperature": 2,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Neverstream",
+    "difficulty": 2,
+    "ranks": [true, false, true],
+    "image": "MHW-Wildspire_Waste.jpg",
+    "enviroment": "Open combat area, , Defensive structures, Artillery positions, Large open areas",
+    "temperature": 0,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Cavern of Bronze",
+    "difficulty": 1,
+    "ranks": [true, false, false],
+    "image": "MHW-Caverns_of_El_Dorado.jpg",
+    "enviroment": "Bronze, bronze, bronze, terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 0,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Lands of Fate",
+    "difficulty": 1,
+    "ranks": [true,true, false],
+    "image": "MHW-Confluence_of_Fates.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 1,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Lost Citadel",
+    "difficulty": 3,
+    "ranks": [true, true, false],
+    "image": "MHW-Elders_Recess.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 0,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Jungle of Rotu",
+    "difficulty": 2,
+    "ranks": [true, false, false],
+    "image": "MHW-Everstream.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 1,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Ruined Castle",
+    "difficulty": 4,
+    "ranks": [true, false, true],
+    "image": "MHWI-Castle_Schrade.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 1,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Highest Peak",
+    "difficulty": 4,
+    "ranks": [false, true, true],
+    "image": "MHWI-Guiding_Lands.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 0,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Another Forest",
+    "difficulty": 1,
+    "ranks": [true, false, false],
+    "image": "MHW-Ancient_Forest.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 1,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Coral Riff",
+    "difficulty": 3,
+    "ranks": [true, true, false],
+    "image": "MHW-Coral_Highlands.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 0,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Ankilie",
+    "difficulty": 2,
+    "ranks": [true, false, true],
+    "image": "MHW-Rotten_Vale.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 0,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Hell on Earth",
+    "difficulty": 2,
+    "ranks": [true, false, false],
+    "image": "MHW-Everstream.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 1,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "New World",
+    "difficulty": 3,
+    "ranks": [false, true, true],
+    "image": "MHWI-Guiding_Lands.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 0,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "The Summit",
+    "difficulty": 1,
+    "ranks": [true, false, false],
+    "image": "MHWI-Hoarfrost_Reach.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 0,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Koa lola",
+    "difficulty": 1,
+    "ranks": [true, false, false],
+    "image": "MHWI-Guiding_Lands.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 1,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Desert Plain",
+    "difficulty": 3,
+    "ranks": [true, true, false],
+    "image": "MHW-Wildspire_Waste.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 2,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
+  },
+  {
+    "name": "Crystal Mine",
+    "difficulty": 3,
+    "ranks": [false,true, true],
+    "image": "MHW-Confluence_of_Fates.jpg",
+    "enviroment": "Open combat area, Rocky terrain, Defensive structures, Artillery positions, Large open areas",
+    "temperature": 3,
+    "description": "El Cauce Eterno es la localización especial a la que se dirige Zorah Magdaros en su avance hacia el Nuevo Mundo. Se trata de un escenario amplio y abierto, preparado con estructuras defensivas y artillería para el enfrentamiento final contra el gigantesco Dragón Anciano."
   }
 ]
