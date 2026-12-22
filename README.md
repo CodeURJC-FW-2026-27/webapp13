@@ -233,12 +233,61 @@
          5. Ajuste de todos elementos en conjunto
           https://github.com/CodeURJC-FW-2026-27/webapp13/tree/9d3e2feaf69991d7db9c3e18e2a9fc58c4b0447e 
 
-      - Fichero en los que mas he participado
-         - Ficheros en los que mas he participado:
+      - Fichero en los que mas he participado:
          1. router.js
          2. database.js
          3. load_data.js
          4. details.html
          5. index.html
          6. generalReturn.html    
-         
+
+
+         ## Practica 3
+   ### Instrucciones de ejecucion
+   Requisitos: Ultima version de Node.js ("^24.22.21") instalar mongoDB con version 7.9.0
+   Descargar Zip y descomprimir, ir a la carperta descomprimida, abrir terminal en la carpeta, escribir npm install para bajar la carpeta "node_modules", ejecutar aplicacion web con  npm start o npm run watch.
+   ### Descripcion de ficheros
+   - Carpeta MHW_MonsterChecklist: Contiene la aplicacion web con todas las carpetas necesarias para ejecutarla
+   - Carpeta data: Contiene las plantillas para cargar la aplicacion con datos de prueba estos son los ficheros templateMosmntersMHW.json y templateZonesMHW.json y una carpeta images en la que se almacenan las imagenes de prueba
+   - Carpeta public: contiene archivos que se ejecutan en el cliente.
+   - Carpeta src: Contiene el codigo del backend app.js se encarga de ejecutar la aplicacion web con node y mustache, database.js se encarga de realizar las operaciones con la base de datos de mongoDB
+   el fichero load_data.js carga los datos de prueba(plantillas.json de la carpeta data) en la base de datos de mongo al iniciarse la aplicacion, router.js gestiona las acciones desencadendas por el usuario como pueden ser crear, borrar, editar, mostrar informacion para que la visualice el usuario
+   - Carpeta views: contiene los archivos html para la generacion de vistas y que se mostraran al usuario entre ellos se encuentra la pagina principal (index.html), plantillas de formularios (zoneForm.html y monsterForm.hmtl)
+   ### Video demostrativo(en youtube)
+
+   ### Participación de miembros
+   - Joao Ortega:
+   - Aportaciones
+     1. Reestructuracion de la visualizacion de elementos de entidad principal para mejorar experiencia del usuario:
+     link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/beeb49a2b91894f860841b7135920803ac5f7fb3
+     
+     2. Documentacion y organizacion del codigo:
+     link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/beeb49a2b91894f860841b7135920803ac5f7fb3
+     link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/9df7598dde879401bcdb34a51c60b9d5a8af950b
+    
+     3. Implementacion del spinner en los filtros:
+     link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/caf6302b7a72184cbcf6471da68143df48a8c9bb
+
+     4. Correccion de bugs:
+     link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/60a3a817e7cc4ffd6866d7da671bfafa49c66e55
+     link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/52eb93908bba5d3ba185e56ef4722fc6ce353fff
+    
+     5. Cambios para visualizacion de cajas de dialogo con modales:
+     link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/02369f3e6eea44bcb591889d6ecebcb9233bfd0c
+    
+  - Ficheros en que mas he participado:
+    1. router.js
+    2. indexApp.js
+    3. index.html
+    4. database.js
+    5. monsterForm.html
+    
+    
+   
+    
+   
+     
+
+  
+   
+
