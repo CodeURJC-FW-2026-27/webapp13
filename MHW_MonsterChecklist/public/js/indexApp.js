@@ -3,6 +3,17 @@ let index = 6;
 let loading = false;
 let finished = false;
 
+function rankToNumber(r) {
+    switch (r) {
+      case "LR":
+        return 0;
+      case "HR":
+        return 1;
+      case "MR":
+        return 2;
+    }
+  }
+
 function getDifficulty(zone) {
   return "⭐".repeat(zone.difficulty);
 }
@@ -87,7 +98,7 @@ async function loadMoreZones() {
 
          case "rank":
            value = filterValue.get("rank")
-           filterD = { rank: value };
+           filterD = { [`ranks.${rankToNumber(value)}`]: true };
            break;
 
            case "temperature":
