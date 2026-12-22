@@ -84,15 +84,14 @@ function deleteImageEdit(element) {
   const card = element.closest(".card");
   const img = card.querySelector(".card-img-top");
   const input = card.querySelector(`[name="formDetailsMonsterImage"]`);
-  const formOldImage = card.querySelector(`[name="formMonsterOldImage"]`)
+  const formOldImage = card.querySelector(`[name="formMonsterOldImage"]`);
 
   if (input.value) {
     URL.revokeObjectURL(img.src);
     img.removeAttribute("src");
     img.style.display = "none";
     input.value = "";
-  }
-  else {
+  } else {
     URL.revokeObjectURL(img.src);
     img.style.display = "none";
     img.removeAttribute("src");
@@ -385,7 +384,7 @@ function verifyInformation(element) {
 
 //Makes the desired Card to be Editable
 async function convertCardToEditForm(button) {
-  const card = button.closest(".card"); 
+  const card = button.closest(".card");
 
   setCardEditMode(card, true);
 }
@@ -396,9 +395,9 @@ function cancelEditMonster(button) {
   const card = form.querySelector(".card");
 
   restoreSavedImage(card); //Restore the image
-  form.reset(); //reset the fields 
+  form.reset(); //reset the fields
 
-  setCardEditMode(card, false); 
+  setCardEditMode(card, false);
 }
 
 function setCardEditMode(card, isEditing) {
@@ -527,7 +526,13 @@ async function submitMonster(event) {
         if (embeddFlag) {
           form.innerHTML = monsterHTML;
           addListeners(form);
-        } else monstersList.insertAdjacentHTML("beforeend", monsterHTML);
+        } else {
+          if (monstersList.children.length > 1) {
+            //1 because it's stupid
+            monstersList.innerHTML = "";
+          }
+          monstersList.insertAdjacentHTML("beforeend", monsterHTML);
+        }
       }
 
       hideSpinner();
@@ -587,7 +592,6 @@ async function deleteMonster(deleteButton) {
   }
 }
 
-
 function previewMonsterImage(input) {
   const card = input.closest(".card");
   const img = card.querySelector(".card-img-top");
@@ -603,9 +607,10 @@ function previewMonsterImage(input) {
 
 function restoreSavedImage(card) {
   const img = card.querySelector(".card-img-top");
-  const oldImage = card.querySelector("#oldImage").value;
+  const oldImage = card.querySelector(`[name="formMonsterOldImage"]`).value;
 
   URL.revokeObjectURL(img.src);
 
+  img.style.display = "block";
   img.src = "/image?filename=" + oldImage;
 }
