@@ -194,7 +194,7 @@ function addListeners(element) {
   element
     .querySelector(`[name="weakness"]`)
     .addEventListener("input", function () {
-      clearTimeout(timeoutWeakness); // cancel previous pending call
+      clearTimeout(timeoutWeaknesses); // cancel previous pending call
 
       timeoutWeakness = setTimeout(() => {
         verifyWeakness(element);
@@ -527,8 +527,9 @@ async function submitMonster(event) {
           form.innerHTML = monsterHTML;
           addListeners(form);
         } else {
-          if (monstersList.children.length > 1) {
+          if (monstersList.querySelector(`[id="p-NoMonstersNoti"]`)) {
             //1 because it's stupid
+
             monstersList.innerHTML = "";
           }
           monstersList.insertAdjacentHTML("beforeend", monsterHTML);
@@ -586,9 +587,9 @@ async function deleteMonster(deleteButton) {
     hideSpinner();
   }, 700);
 
-  if (monstersList.children.length === 1) {
+  if (monstersList.children.length===1) {
     //1 because it's stupid
-    monstersList.innerHTML = "No monsters found.";
+    monstersList.innerHTML = "<p id='p-NoMonstersNoti' >No monsters found.</p>";
   }
 }
 
