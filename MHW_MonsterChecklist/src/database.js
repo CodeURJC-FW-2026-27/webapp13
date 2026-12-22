@@ -13,7 +13,9 @@ await zones.createIndex({ name: 1 }); //Creates an index (to get the names faste
 export const UPLOADS_FOLDER = "./uploads"; //Where to save the uploaded data (photos)
 
 //const fs = require("fs/promises"); // para borrar fotos??
-
+function buildFilter(usersInput){
+  return{ name: { $regex: "^"+usersInput+".*", $options: "i" } };
+}
 // Zone operations
 
 export async function addZone(newZone) {
@@ -146,7 +148,7 @@ export async function getZonesPage(page, pageSize) {
 
 export async function getZonesByScroll(index, limit, filter, key) {
   if (key === "name") {
-    filter = { name: { $regex: ".*" + filter.name + ".*", $options: "i" } };
+    filter =buildFilter(filter.name);
   }
   return await zones
     .find(filter)
@@ -161,7 +163,7 @@ export async function getZonesCount() {
 
 //WIP
 export async function searchZonesByName(index, limit, nameInput) {
-  const filter = { name: { $regex: ".*" + nameInput + ".*", $options: "i" } };
+  const filter = buildFilter(nameInput)
   return await zones
     .find(filter)
     .sort({ _id: 1 })

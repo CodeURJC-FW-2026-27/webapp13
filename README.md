@@ -242,3 +242,36 @@
          5. index.html
          6. generalReturn.html    
          
+
+## Practica 3
+   ### Participacion de Miembros
+   - Carlos
+      - Descripcion: Funcionalidad de Scroll infinito, funcionalidad de search bar con scroll infinito, primeras version de crear monstruo, editar monstruo.
+         1. Infinite scroll function V1, pagination from HTML has been removed
+         -- cfddc9f
+            link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/cfddc9f3ebdc729ae5cf93a507e486ae394a0baf
+
+
+         2. spinner working in Index.html, app.js removed, indexApp.js added, new js added to add new Zones in DB with AJAX - WIP
+         -- 1c80f3f
+            link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/1c80f3fb2c8b42d3fa5471757a3c888f703e96d9
+
+         3. upload New Zone V1 and Update Zone V1 with spinners - errors display not implemented yet on the forms - delete Zone button  V1 con spinner
+         -- e934328
+            link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/e934328280a890cd027703f1aac4e2222e3ad157
+
+         4. Update Monster WIP, small change in index.
+         -- 6900432
+            link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/6900432ae502d808388bdbeb4442bc460b87adee
+
+         5. search Bar-1.0,minor additions to Filters, zones Added to the template
+         -- 8cbe291
+            link: https://github.com/CodeURJC-FW-2026-27/webapp13/commit/8cbe291e9684dfd794eb385ccffe7603baf044ca
+
+
+      - Ficheros en los que más he participado:
+         1. detailsApp.js https://github.com/CodeURJC-FW-2026-27/webapp13/blob/main/MHW_MonsterChecklist/public/js/detailsApp.js
+         2. indexApp.js https://github.com/CodeURJC-FW-2026-27/webapp13/blob/main/MHW_MonsterChecklist/public/js/indexApp.js
+         3. router.js https://github.com/CodeURJC-FW-2026-27/webapp13/blob/main/MHW_MonsterChecklist/public/js/indexApp.js
+         4. database.js https://github.com/CodeURJC-FW-2026-27/webapp13/blob/main/MHW_MonsterChecklist/src/database.js
+         5. details.html https://github.com/CodeURJC-FW-2026-27/webapp13/blob/main/MHW_MonsterChecklist/views/details.html
